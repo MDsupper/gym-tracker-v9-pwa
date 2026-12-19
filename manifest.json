@@ -1,0 +1,33 @@
+{
+  "id": "/gym-tracker-v9-pwa/",
+  "name": "Full Body v9 — Workout Tracker PWA",
+  "short_name": "Gym v9 PWA",
+  "description": "Offline-first PWA tréningový denník (v3) so všetkými funkciami z v10: McGill Big 3, W1–W4, Deload, PR história, hlasitosť notifikácie, Always On Display, +1/−1 opakovania, úprava dátumu a synchronizácia do Google Sheets.",
+  "start_url": "/gym-tracker-v9-pwa/",
+  "scope": "/gym-tracker-v9-pwa/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F7F8",
+  "theme_color": "#0B6E75",
+  "lang": "sk",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
