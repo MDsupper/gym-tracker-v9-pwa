@@ -1,4 +1,5 @@
-const CACHE_NAME = 'gym-tracker-v9-shell-v1';
+const CACHE_PREFIX = 'gym-tracker-v9-pwa-';
+const CACHE_NAME = CACHE_PREFIX + 'shell-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -19,7 +20,9 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+        keys
+          .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME)
+          .map((k) => caches.delete(k))
       )
     )
   );
@@ -28,31 +31,32 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
+  const scopePath = new URL(self.registration.scope).pathname;
 
-  // Nikdy necacheuj Google Apps Script API volania
+  // Ignoruj non-GET, cross-origin (vrátane Google Apps Script) a iné repá na mdsupper.github.io
   if (
     event.request.method !== 'GET' ||
-    url.hostname.includes('script.google.com') ||
-    url.hostname.includes('googleusercontent.com')
+    url.origin !== self.location.origin ||
+    !url.pathname.startsWith(scopePath)
   ) {
-    event.respondWith(fetch(event.request));
     return;
   }
 
-  // App shell: stale-while-revalidate pre rýchle načítanie v posilke
+  // App shell: stale-while-revalidate striktne v rámci vlastnej cache
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
-        .then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached || caches.match('./index.html'));
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.match(event.request).then((cached) => {
+        const networkFetch = fetch(event.request)
+          .then((response) => {
+            if (response && response.status === 200 && response.type === 'basic') {
+              cache.put(event.request, response.clone());
+            }
+            return response;
+          })
+          .catch(() => cached || cache.match('./index.html'));
 
-      return cached || networkFetch;
-    })
+        return cached || networkFetch;
+      })
+    )
   );
 });
