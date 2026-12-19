@@ -1,0 +1,3430 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B6E75" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Gym v9 PWA" />
+  <title>Tréningový Denník v10 — Gym v9 PWA</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #F5F7F8;
+      --surface: #FFFFFF;
+      --well: #EBF0F2;
+      --subtle: #F8FAFB;
+      --ink: #0F172A;
+      --ink-sec: #475569;
+      --ink-muted: #64748B;
+      --border: #CBD5E1;
+      --border-soft: #E2E8F0;
+      --primary: #0B6E75;
+      --primary-hover: #085258;
+      --primary-tint: #E6F2F3;
+      --on-primary: #FFFFFF;
+      --spine: #B45309;
+      --spine-tint: #FEF3C7;
+      --danger: #DC2626;
+      --danger-tint: #FEE2E2;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body.dark {
+      --bg: #0B0F14;
+      --surface: #131922;
+      --well: #1B2330;
+      --subtle: #171E29;
+      --ink: #F1F5F9;
+      --ink-sec: #CBD5E1;
+      --ink-muted: #94A3B8;
+      --border: #334155;
+      --border-soft: #243041;
+      --primary: #14B8A6;
+      --primary-hover: #0D9488;
+      --primary-tint: rgba(20, 184, 166, 0.16);
+      --on-primary: #042F2E;
+      --spine: #F59E0B;
+      --spine-tint: rgba(245, 158, 11, 0.16);
+      --danger: #EF4444;
+      --danger-tint: rgba(239, 68, 68, 0.18);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
+
+    button, input, select { font-family: inherit; color: inherit; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0, 0, 0, 0); white-space: nowrap;
+    }
+
+    /* SHELL LAYOUT */
+    .app-shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    /* HEADER */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding-top: var(--safe-top);
+    }
+    .topbar-inner {
+      max-width: 1280px; margin: 0 auto;
+      padding: 6px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      min-height: 48px;
+    }
+    .top-left, .top-right { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .top-left { flex: 1; }
+
+    .brand-desktop {
+      display: none; align-items: center; gap: 8px;
+      font-size: 15px; font-weight: 800; letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .brand-dot {
+      width: 24px; height: 24px; border-radius: 6px;
+      background: var(--primary); color: var(--on-primary);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800;
+    }
+
+    .session-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 36px; padding: 0 9px; min-width: 0; max-width: 100%;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--primary-tint);
+      color: var(--primary);
+      font-size: 12.5px; font-weight: 800;
+      cursor: pointer; white-space: nowrap;
+    }
+    .session-btn .s-badge {
+      width: 20px; height: 20px; border-radius: 5px;
+      background: var(--primary); color: var(--on-primary);
+      font-size: 11px; font-weight: 800; flex: 0 0 auto;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .session-btn .s-txt {
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    .day-tabs-desktop {
+      display: none; align-items: center; gap: 4px;
+      background: var(--well); padding: 3px;
+      border-radius: var(--radius-sm); border: 1px solid var(--border);
+    }
+    .day-tab {
+      height: 32px; padding: 0 12px; border-radius: 6px;
+      border: 1px solid transparent; background: transparent;
+      color: var(--ink-sec); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .day-tab.active {
+      background: var(--primary-tint); color: var(--primary);
+      border-color: var(--primary); font-weight: 800;
+    }
+
+    .spine-chip-desktop {
+      display: none; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--spine-tint); color: var(--spine);
+      font-size: 11px; font-weight: 800; letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .hdr-btn {
+      height: 36px; padding: 0 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink);
+      font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      cursor: pointer; white-space: nowrap; flex: 0 0 auto;
+    }
+    .hdr-btn:active { transform: scale(0.96); }
+    .hdr-btn.icon-only { width: 36px; padding: 0; font-size: 15px; }
+    .hdr-btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+    .hdr-btn.primary:hover { background: var(--primary-hover); }
+    .hdr-btn.active { background: var(--primary-tint); border-color: var(--primary); color: var(--primary); }
+    .hdr-btn.dirty { background: var(--spine-tint); border-color: var(--spine); color: var(--spine); }
+    .hdr-btn.synced { background: var(--primary-tint); border-color: var(--primary); color: var(--primary); }
+    .hdr-btn.syncing { opacity: 0.65; pointer-events: none; }
+    .hdr-btn.danger { color: var(--danger); }
+
+    .dot {
+      width: 7px; height: 7px; border-radius: 999px;
+      background: var(--ink-muted); flex: 0 0 auto;
+    }
+    .hdr-btn.dirty .dot { background: var(--spine); }
+    .hdr-btn.synced .dot { background: var(--primary); }
+
+    .desktop-only { display: none !important; }
+    .mobile-only { display: inline-flex; }
+
+    /* CONTENT GRID */
+    .content-grid {
+      flex: 1 1 auto; width: 100%; max-width: 1280px; margin: 0 auto;
+      padding: 6px 8px calc(70px + var(--safe-bottom));
+      display: grid; grid-template-columns: 1fr; gap: 8px;
+      align-items: start;
+    }
+    .main-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .sidebar { display: none; flex-direction: column; gap: 12px; min-width: 0; }
+
+    .day-heading-wrap { display: none; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .day-heading-wrap h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .day-heading-wrap p { margin: 2px 0 0; font-size: 13px; color: var(--ink-sec); }
+
+    /* STEP NAV + DATE STRIP */
+    .step-nav {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px 8px;
+      display: flex; flex-direction: column; gap: 5px;
+      box-shadow: var(--shadow-sm);
+    }
+    .step-nav-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .step-nav-left {
+      display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;
+    }
+
+    .date-pill {
+      position: relative;
+      display: inline-flex; align-items: center; gap: 4px;
+      height: 28px; padding: 0 8px;
+      border-radius: 7px; border: 1px solid var(--border);
+      background: var(--well); color: var(--ink);
+      font-size: 11.5px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; flex: 0 0 auto;
+    }
+    .date-pill.shifted {
+      border-color: var(--spine); background: var(--spine-tint); color: var(--spine);
+    }
+    .date-pill input[type="date"] {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      opacity: 0; cursor: pointer;
+    }
+
+    .step-counter {
+      padding: 2px 7px; border-radius: 6px;
+      background: var(--primary-tint); color: var(--primary);
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em;
+      white-space: nowrap; flex: 0 0 auto;
+    }
+    .step-title {
+      font-size: 12.5px; font-weight: 700; color: var(--ink);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      display: none;
+    }
+    .mode-badge-mini {
+      padding: 2px 6px; border-radius: 6px;
+      background: var(--spine-tint); color: var(--spine);
+      font-size: 10px; font-weight: 800; white-space: nowrap; flex: 0 0 auto;
+    }
+
+    .view-toggle-btn {
+      height: 28px; padding: 0 8px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--well);
+      color: var(--ink); font-size: 11px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; flex: 0 0 auto;
+    }
+
+    .progress-track {
+      width: 100%; height: 4px; border-radius: 999px;
+      background: var(--well); overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; width: 8%; border-radius: 999px;
+      background: var(--primary); transition: width 0.25s ease;
+    }
+
+    .pills-row {
+      display: flex; align-items: center; gap: 4px;
+      overflow-x: auto; scrollbar-width: none; padding-bottom: 1px;
+    }
+    .pills-row::-webkit-scrollbar { display: none; }
+    .step-pill {
+      height: 26px; min-width: 28px; padding: 0 8px;
+      border-radius: 999px; border: 1px solid var(--border);
+      background: var(--well); color: var(--ink-sec);
+      font-size: 10.5px; font-weight: 700; white-space: nowrap;
+      cursor: pointer; flex: 0 0 auto;
+    }
+    .step-pill.done {
+      background: var(--primary-tint); color: var(--primary);
+      border-color: var(--primary);
+    }
+    .step-pill.active {
+      background: var(--primary); color: var(--on-primary);
+      border-color: var(--primary); font-weight: 800;
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      padding: 10px 11px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+
+    /* WARMUP & MCGILL CARD */
+    .mcgill-head {
+      width: 100%; border: 0; background: transparent; padding: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      text-align: left; cursor: pointer;
+    }
+    .badge-spine {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 999px;
+      background: var(--spine-tint); color: var(--spine);
+      font-size: 10px; font-weight: 800; letter-spacing: 0.04em;
+      white-space: nowrap; flex: 0 0 auto;
+    }
+    .badge-primary {
+      display: inline-flex; align-items: center;
+      padding: 2px 7px; border-radius: 999px;
+      background: var(--primary-tint); color: var(--primary);
+      font-size: 10px; font-weight: 800; white-space: nowrap;
+    }
+    .badge-neutral {
+      display: inline-flex; align-items: center;
+      padding: 2px 7px; border-radius: 999px;
+      background: var(--well); color: var(--ink-sec);
+      font-size: 10px; font-weight: 700; white-space: nowrap;
+    }
+    .badge-new-pr {
+      display: inline-flex; align-items: center;
+      padding: 2px 7px; border-radius: 999px;
+      background: var(--primary); color: var(--on-primary);
+      font-size: 10px; font-weight: 800; letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .prep-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .prep-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--subtle);
+      cursor: pointer;
+    }
+    .prep-item input {
+      width: 20px; height: 20px; margin: 2px 0 0;
+      accent-color: var(--primary); flex: 0 0 auto;
+    }
+    .prep-title { display: block; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .prep-desc { display: block; font-size: 12px; color: var(--ink-sec); margin-top: 2px; line-height: 1.35; }
+
+    .spinal-grid {
+      display: grid; grid-template-columns: 1fr; gap: 7px;
+      padding-top: 8px; border-top: 1px solid var(--border-soft);
+    }
+    .spinal-box {
+      padding: 9px 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--subtle);
+    }
+    .spinal-box h4 { margin: 0 0 3px; font-size: 12.5px; font-weight: 800; color: var(--primary); }
+    .spinal-box p { margin: 0; font-size: 12px; color: var(--ink-sec); line-height: 1.35; }
+
+    /* EXERCISE CARD */
+    .ex-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .ex-head-left { display: flex; align-items: flex-start; gap: 8px; min-width: 0; flex: 1; }
+    .ex-num {
+      width: 26px; height: 26px; border-radius: 7px;
+      background: var(--primary-tint); color: var(--primary);
+      font-size: 12px; font-weight: 800; flex: 0 0 auto;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .ex-title-wrap { min-width: 0; flex: 1; }
+    .ex-title {
+      margin: 0; font-size: 15.5px; font-weight: 800; line-height: 1.2;
+      letter-spacing: -0.01em; color: var(--ink);
+    }
+    .ex-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .ex-done-pill {
+      padding: 3px 8px; border-radius: 999px;
+      background: var(--well); color: var(--ink);
+      font-size: 10.5px; font-weight: 800; white-space: nowrap; flex: 0 0 auto;
+    }
+    .ex-done-pill.complete { background: var(--primary-tint); color: var(--primary); }
+
+    /* HISTORY & PR */
+    .history-bar {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
+      font-size: 10.5px; font-weight: 700;
+    }
+    .hist-chip {
+      padding: 2px 6px; border-radius: 6px;
+      background: var(--well); border: 1px solid var(--border-soft);
+      color: var(--ink-sec); white-space: nowrap;
+    }
+    .hist-chip strong { color: var(--ink); }
+    .hist-chip.pr {
+      background: var(--primary-tint); border-color: transparent; color: var(--primary);
+    }
+
+    /* MACHINE SETTINGS (STRUCTURED FIELDS) */
+    .machine-panel {
+      background: var(--well);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .machine-top {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 9.5px; font-weight: 800; letter-spacing: 0.05em;
+      text-transform: uppercase; color: var(--ink-muted);
+    }
+    .saved-badge { color: var(--primary); opacity: 0; transition: opacity 0.2s; }
+    .saved-badge.is-visible { opacity: 1; }
+    .machine-grid {
+      display: grid; gap: 6px;
+      grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+    }
+    .m-field { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .m-field label {
+      font-size: 9px; font-weight: 800; text-transform: uppercase;
+      color: var(--ink-sec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .m-field input {
+      height: 30px; width: 100%; padding: 0 7px;
+      border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink);
+      font-size: 12px; font-weight: 700; outline: none;
+    }
+    .m-field input:focus { border-color: var(--primary); }
+
+    /* WARMUP PANEL (W1-W4 + EST WEIGHT) */
+    .warmup-panel {
+      background: var(--subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .warmup-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap;
+    }
+    .est-group { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }
+    .est-label {
+      font-size: 9.5px; font-weight: 800; text-transform: uppercase;
+      color: var(--ink-sec); white-space: nowrap;
+    }
+    .est-input {
+      width: 60px; height: 30px; padding: 0 4px; text-align: center;
+      border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface); font-size: 13px; font-weight: 800;
+      outline: none; -moz-appearance: textfield;
+    }
+    .est-input::-webkit-outer-spin-button,
+    .est-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .est-step {
+      height: 30px; padding: 0 7px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .est-step:active { background: var(--well); }
+    .wu-round-note {
+      font-size: 9.5px; font-weight: 800; color: var(--ink-muted);
+      text-transform: uppercase; white-space: nowrap; flex: 0 0 auto;
+    }
+    .wu-grid {
+      display: grid; gap: 4px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .wu-grid.cols-1 { grid-template-columns: minmax(0, 160px); }
+    .wu-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wu-btn {
+      padding: 4px 5px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--surface);
+      text-align: left; cursor: pointer;
+      display: flex; flex-direction: column; gap: 1px;
+    }
+    .wu-btn.done { background: var(--primary-tint); border-color: var(--primary); }
+    .wu-btn-top {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 9.5px; font-weight: 800; color: var(--ink-sec);
+    }
+    .wu-btn.done .wu-btn-top { color: var(--primary); }
+    .wu-btn-val { font-size: 11px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+
+    /* WORKING SETS (STACKED ROWS WITH +1 / -1 REPS) */
+    .sets-section { display: flex; flex-direction: column; gap: 5px; flex: 1 1 auto; justify-content: center; }
+    .sets-head-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .sets-head-lbl {
+      font-size: 10px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--ink-muted);
+    }
+    .quick-actions { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .quick-actions::-webkit-scrollbar { display: none; }
+    .mini-btn {
+      height: 26px; padding: 0 7px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--ink); font-size: 10.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; flex: 0 0 auto;
+    }
+    .mini-btn:active { background: var(--well); }
+    .mini-btn.accent { color: var(--primary); border-color: var(--primary); background: var(--primary-tint); }
+
+    .sets-cols-hdr {
+      display: grid; grid-template-columns: 32px 1fr 1.15fr 40px;
+      gap: 5px; padding: 0 2px;
+      font-size: 9.5px; font-weight: 800; text-transform: uppercase;
+      color: var(--ink-muted); text-align: center;
+    }
+    .sets-cols-hdr span:first-child { text-align: left; }
+
+    .sets-list { display: flex; flex-direction: column; gap: 5px; }
+    .set-row {
+      display: grid; grid-template-columns: 32px 1fr 1.15fr 40px;
+      gap: 5px; align-items: center;
+      padding: 4px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--well);
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .set-row.opt { border-style: dashed; }
+    .set-row.filled { background: var(--primary-tint); border-color: var(--primary); }
+
+    .set-lbl {
+      display: flex; flex-direction: column; align-items: flex-start;
+      padding-left: 2px; line-height: 1.05;
+    }
+    .set-lbl strong { font-size: 12px; font-weight: 800; color: var(--ink); }
+    .set-row.filled .set-lbl strong { color: var(--primary); }
+    .set-lbl small { font-size: 8.5px; font-weight: 700; color: var(--ink-muted); }
+
+    .stepper {
+      display: flex; align-items: center;
+      height: 40px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface);
+      overflow: hidden;
+    }
+    .set-row.filled .stepper { border-color: rgba(11, 110, 117, 0.35); }
+    body.dark .set-row.filled .stepper { border-color: rgba(20, 184, 166, 0.45); }
+
+    .step-btn {
+      flex: 0 0 32px; height: 100%; border: 0;
+      background: transparent; color: var(--ink);
+      font-size: 16px; font-weight: 800;
+      cursor: pointer; user-select: none;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .step-btn:active { background: var(--well); }
+
+    .stepper.reps .step-btn {
+      flex: 0 0 38px; font-size: 13.5px; font-weight: 800;
+      background: var(--subtle);
+    }
+    .stepper.reps .step-btn:first-child { border-right: 1px solid var(--border-soft); }
+    .stepper.reps .step-btn:last-child { border-left: 1px solid var(--border-soft); }
+
+    .step-inp {
+      flex: 1 1 0; width: 0; min-width: 0; height: 100%;
+      border: 0; background: transparent; color: var(--ink);
+      text-align: center; font-size: 16px; font-weight: 800;
+      outline: none; padding: 0; -moz-appearance: textfield;
+    }
+    .step-inp::-webkit-outer-spin-button,
+    .step-inp::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .step-inp::placeholder { color: var(--ink-muted); font-size: 12px; font-weight: 600; }
+
+    .set-rest-btn {
+      width: 40px; height: 40px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--primary); font-size: 10px; font-weight: 800;
+      cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; line-height: 1.05;
+    }
+    .set-rest-btn:active { background: var(--primary); color: var(--on-primary); }
+    .set-rest-btn.super { color: var(--ink-sec); font-size: 13px; }
+
+    /* FOOTER + RPE + NOTE */
+    .ex-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 6px; border-top: 1px solid var(--border-soft);
+    }
+    .ex-metrics { display: flex; align-items: center; gap: 14px; }
+    .metric-lbl { font-size: 9px; font-weight: 800; text-transform: uppercase; color: var(--ink-muted); }
+    .metric-val { font-size: 15px; font-weight: 800; color: var(--ink); }
+
+    .rpe-wrap { display: flex; align-items: center; gap: 5px; }
+    .rpe-select {
+      height: 32px; padding: 0 6px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--ink); font-size: 11.5px; font-weight: 800;
+      max-width: 150px;
+    }
+    .rpe-select.rpe-warn { border-color: var(--spine); background: var(--spine-tint); color: var(--spine); }
+    .rpe-select.rpe-high { border-color: var(--danger); background: var(--danger-tint); color: var(--danger); }
+
+    .tech-note {
+      padding: 5px 8px; border-radius: 6px;
+      background: var(--subtle); border-left: 3px solid var(--primary);
+      font-size: 11px; color: var(--ink-sec); line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .tech-note strong { color: var(--ink); }
+
+    .ex-note-row {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--subtle); border: 1px solid var(--border-soft);
+      border-radius: 7px; padding: 3px 8px;
+    }
+    .ex-note-row span { font-size: 10px; font-weight: 800; color: var(--ink-muted); white-space: nowrap; }
+    .ex-note-row input {
+      flex: 1; min-width: 0; border: 0; background: transparent;
+      color: var(--ink); font-size: 11.5px; outline: none; height: 22px;
+    }
+
+    .step-footer-nav {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 6px; border-top: 1px solid var(--border-soft);
+      margin-top: auto;
+    }
+    .btn {
+      min-height: 40px; padding: 0 13px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--ink); font-size: 13px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:disabled { opacity: 0.4; pointer-events: none; }
+    .btn:active { transform: scale(0.98); }
+    .btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+    .btn.primary:hover { background: var(--primary-hover); }
+    .btn.tint { background: var(--primary-tint); border-color: var(--primary); color: var(--primary); }
+    .btn.danger { background: var(--danger); border-color: var(--danger); color: #FFFFFF; }
+    .btn.danger-outline { color: var(--danger); border-color: var(--danger); background: var(--surface); }
+
+    /* REPORT TABLE */
+    .sop-table-wrap { overflow-x: auto; }
+    .sop-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .sop-table th, .sop-table td {
+      padding: 7px 8px; border-bottom: 1px solid var(--border-soft); text-align: left;
+    }
+    .sop-table th {
+      background: var(--well); font-size: 10px; font-weight: 800;
+      text-transform: uppercase; color: var(--ink-sec);
+    }
+    .report-pre {
+      margin: 0; padding: 10px; border-radius: var(--radius-sm);
+      background: var(--well); border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px; color: var(--ink); white-space: pre-wrap;
+      overflow-y: auto; max-height: 240px;
+    }
+
+    /* FLOATING MOBILE BOTTOM DOCK (TIMER + PREV/NEXT) */
+    .mobile-dock {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      padding-bottom: var(--safe-bottom);
+      transition: background 0.15s, color 0.15s;
+    }
+    .dock-progress { width: 100%; height: 3px; background: var(--well); }
+    .dock-progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s linear; }
+    .dock-inner {
+      padding: 6px 8px;
+      display: grid; grid-template-columns: 44px 1fr 44px;
+      gap: 6px; align-items: center;
+    }
+    .dock-nav {
+      width: 44px; height: 46px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--well);
+      color: var(--ink); font-size: 18px; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .dock-nav.next {
+      background: var(--primary); border-color: var(--primary); color: var(--on-primary);
+    }
+    .dock-nav:disabled { opacity: 0.35; pointer-events: none; }
+
+    .dock-timer {
+      display: flex; align-items: center; justify-content: space-between; gap: 5px;
+      height: 46px; padding: 0 6px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--subtle);
+    }
+    .dt-info { display: flex; flex-direction: column; min-width: 0; padding-left: 2px; line-height: 1.05; }
+    .dt-ctx { font-size: 9px; font-weight: 800; text-transform: uppercase; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96px; }
+    .dt-time { font-size: 19px; font-weight: 800; color: var(--ink); }
+    .dt-btns { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+    .dt-btn {
+      height: 34px; padding: 0 7px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--ink); font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .dt-btn.play {
+      background: var(--primary); border-color: var(--primary); color: var(--on-primary);
+      padding: 0 11px;
+    }
+
+    /* Warning & Done Timer states */
+    .mobile-dock[data-state="warning"] {
+      background: var(--danger); border-top-color: var(--danger);
+      animation: pulseWarn 1s ease-in-out infinite;
+    }
+    @keyframes pulseWarn { 0%, 100% { opacity: 1; } 50% { opacity: 0.86; } }
+    .mobile-dock[data-state="warning"] .dock-progress { background: rgba(255,255,255,0.28); }
+    .mobile-dock[data-state="warning"] .dock-progress-fill { background: #FFFFFF; }
+    .mobile-dock[data-state="warning"] .dock-timer { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.4); }
+    .mobile-dock[data-state="warning"] .dt-ctx,
+    .mobile-dock[data-state="warning"] .dt-time { color: #FFFFFF; }
+    .mobile-dock[data-state="warning"] .dt-btn.play { background: #FFFFFF; color: var(--danger); border-color: #FFFFFF; }
+
+    .mobile-dock[data-state="done"] {
+      background: var(--spine); border-top-color: var(--spine);
+    }
+    .mobile-dock[data-state="done"] .dock-progress { background: rgba(255,255,255,0.28); }
+    .mobile-dock[data-state="done"] .dock-progress-fill { background: #FFFFFF; }
+    .mobile-dock[data-state="done"] .dock-timer { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.45); }
+    .mobile-dock[data-state="done"] .dt-ctx,
+    .mobile-dock[data-state="done"] .dt-time { color: #FFFFFF; }
+    .mobile-dock[data-state="done"] .dt-btn.play { background: #FFFFFF; color: var(--spine); border-color: #FFFFFF; }
+
+    /* DESKTOP SIDEBAR CARDS */
+    .side-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .side-card[data-state="warning"] { border-color: var(--danger); box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.25); }
+    .side-card[data-state="done"] { border-color: var(--spine); box-shadow: 0 0 0 2px rgba(180, 83, 9, 0.2); }
+    .side-label { font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-sec); }
+    .timer-box-d {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--well); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 10px 12px;
+    }
+    .timer-disp-d { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+    .side-card[data-state="warning"] .timer-disp-d { color: var(--danger); }
+    .side-card[data-state="done"] .timer-disp-d { color: var(--spine); }
+
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .kpi-box {
+      background: var(--subtle); border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm); padding: 9px 10px;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .kpi-val { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 11px; color: var(--ink-sec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-sub.ok { color: var(--primary); font-weight: 700; }
+    .kpi-sub.warn { color: var(--spine); font-weight: 700; }
+    .kpi-sub.bad { color: var(--danger); font-weight: 700; }
+
+    .seg {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: var(--well); padding: 3px;
+      border-radius: var(--radius-sm); border: 1px solid var(--border);
+    }
+    .seg.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .seg button {
+      min-height: 34px; padding: 0 6px; border-radius: 6px;
+      border: 1px solid transparent; background: transparent;
+      color: var(--ink-sec); font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .seg button.active {
+      background: var(--primary-tint); border-color: var(--primary);
+      color: var(--primary); font-weight: 800;
+    }
+
+    .vol-row {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--well); border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm); padding: 7px 10px;
+      font-size: 12px; font-weight: 700; color: var(--ink-sec);
+    }
+    .vol-row input[type="range"] { flex: 1; accent-color: var(--primary); cursor: pointer; }
+    .vol-val { min-width: 38px; text-align: right; color: var(--ink); font-weight: 800; }
+
+    /* OVERLAYS / MODALS */
+    .overlay {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(15, 23, 42, 0.48);
+      display: none; align-items: flex-end; justify-content: center;
+      padding: 10px 10px calc(10px + var(--safe-bottom));
+    }
+    .overlay.open { display: flex; }
+    .sheet {
+      width: 100%; max-width: 520px; max-height: 86dvh;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px 16px;
+      overflow-y: auto; display: flex; flex-direction: column; gap: 11px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sheet-head h2 { margin: 0; font-size: 16px; font-weight: 800; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11.5px; font-weight: 700; color: var(--ink-sec); }
+    .field input {
+      height: 38px; padding: 0 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--subtle);
+      color: var(--ink); font-size: 13px;
+    }
+    .btn-row { display: flex; gap: 7px; flex-wrap: wrap; }
+    .btn-row .btn { flex: 1; }
+    .sep { height: 1px; background: var(--border-soft); }
+    .hint { font-size: 11.5px; color: var(--ink-sec); line-height: 1.4; margin: 0; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
+    .toggle-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); }
+
+    .session-list { display: flex; flex-direction: column; gap: 6px; }
+    .session-item {
+      border: 1px solid var(--border); background: var(--subtle);
+      border-radius: 10px; padding: 9px 11px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      cursor: pointer; text-align: left; color: var(--ink);
+    }
+    .session-item.active { border-color: var(--primary); background: var(--primary-tint); }
+    .si-title { font-size: 12.5px; font-weight: 800; }
+    .si-date { font-size: 11.5px; color: var(--ink-sec); }
+    .si-vol { font-size: 12px; font-weight: 800; white-space: nowrap; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(74px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(12px);
+      background: var(--ink); color: var(--surface);
+      padding: 9px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 700;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 90; max-width: 92vw; text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* MOBILE SINGLE-SCREEN STEP MODE */
+    @media (max-width: 1023px) {
+      body.mode-step { height: 100%; overflow: hidden; }
+      body.mode-step .app-shell { height: 100dvh; overflow: hidden; }
+      body.mode-step .content-grid {
+        flex: 1 1 auto; min-height: 0;
+        overflow: hidden;
+        padding-bottom: calc(64px + var(--safe-bottom));
+      }
+      body.mode-step .main-col { height: 100%; min-height: 0; }
+      body.mode-step .exercise-list { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+      body.mode-step .card.step-fill {
+        flex: 1 1 auto; min-height: 0; overflow-y: auto;
+      }
+      body.mode-step .pills-row { display: none; }
+      body.mode-step .step-footer-nav.ex-nav-mobile-hide { display: none; }
+    }
+
+    @media (max-width: 1023px) and (max-height: 760px) {
+      .card { padding: 8px 9px; gap: 5px; }
+      .ex-title { font-size: 14.5px; }
+      .m-field input, .est-input, .est-step { height: 28px; }
+      .stepper, .set-rest-btn { height: 36px; }
+      .tech-note { -webkit-line-clamp: 1; }
+    }
+
+    /* DESKTOP 2-COL */
+    @media (min-width: 1024px) {
+      .desktop-only { display: inline-flex !important; }
+      .mobile-only { display: none !important; }
+      .brand-desktop { display: flex; }
+      .day-tabs-desktop { display: flex; }
+      .spine-chip-desktop { display: inline-flex; }
+      .mobile-dock { display: none; }
+      .day-heading-wrap { display: flex; }
+      .step-title { display: inline; }
+      .content-grid {
+        grid-template-columns: minmax(0, 8fr) minmax(300px, 4fr);
+        gap: 20px; padding: 20px 24px 36px;
+      }
+      .sidebar {
+        display: flex; position: sticky; top: 72px;
+        max-height: calc(100dvh - 88px); overflow-y: auto;
+      }
+      .prep-grid { grid-template-columns: 1fr 1fr; }
+      .spinal-grid { grid-template-columns: 1fr 1fr 1fr; }
+      .card { padding: 16px; gap: 11px; }
+      .ex-title { font-size: 17px; }
+      .stepper, .set-rest-btn { height: 42px; }
+      .tech-note { -webkit-line-clamp: unset; font-size: 12.5px; }
+      .toast { bottom: 24px; }
+    }
+  </style>
+</head>
+<body class="mode-step">
+<div class="app-shell">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="top-left">
+        <div class="brand-desktop">
+          <span class="brand-dot">v10</span>
+          <span>Tréningový Denník</span>
+        </div>
+
+        <nav class="day-tabs-desktop" aria-label="Výber tréningového dňa">
+          <button type="button" class="day-tab" id="dtab-A" onclick="switchDayOrSession('A')">Full Body A</button>
+          <button type="button" class="day-tab" id="dtab-B" onclick="switchDayOrSession('B')">Full Body B</button>
+          <button type="button" class="day-tab" id="dtab-C" onclick="switchDayOrSession('C')">Full Body C</button>
+        </nav>
+
+        <button type="button" class="session-btn mobile-only" id="btnOpenSessions" aria-label="Vybrať tréning">
+          <span class="s-badge" id="hdrTypeBadge">A</span>
+          <span class="s-txt" id="hdrDayLabel">Full Body A</span>
+          <span style="font-size:10px;">▾</span>
+        </button>
+      </div>
+
+      <div class="top-right">
+        <span class="spine-chip-desktop">SPINE GUARD · RPE ≤ <span id="hdrRpeCap">7.5</span></span>
+
+        <button type="button" class="hdr-btn" id="btnSync" title="Synchronizovať s Google Sheets">
+          <span class="dot"></span>
+          <span id="syncLabel">Sync</span>
+        </button>
+
+        <button type="button" class="hdr-btn desktop-only" id="btnCopyTsvTop" onclick="copySheetsTsv(this)">TSV</button>
+        <button type="button" class="hdr-btn desktop-only" onclick="exportDayCsv()">CSV</button>
+        <button type="button" class="hdr-btn danger desktop-only" onclick="resetCurrentDay(this)">Resetovať deň</button>
+
+        <button type="button" class="hdr-btn icon-only" id="btnWakeQuick" title="Always On Display (Auto / Zap / Vyp)">☀</button>
+        <button type="button" class="hdr-btn icon-only" id="btnOpenSettings" title="Menu a nastavenia">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT GRID -->
+  <div class="content-grid">
+    <main class="main-col" id="swipeStage">
+
+      <div class="day-heading-wrap">
+        <div>
+          <h1 id="dayHeading">Streda: Full Body A — Heavy Base (Matrix)</h1>
+          <p id="daySubheading">11 cvikov · Pracovné série S1–S4 · Strop RPE 7.0–7.5</p>
+        </div>
+        <span class="badge-neutral tabular" id="desktopDateMeta">—</span>
+      </div>
+
+      <!-- STEP NAV + EDITABLE DATE -->
+      <nav class="step-nav" aria-label="Navigácia krokov tréningu">
+        <div class="step-nav-top">
+          <div class="step-nav-left">
+            <label class="date-pill" id="datePill" title="Klikni pre úpravu dátumu tréningu">
+              <span>📅</span>
+              <span id="dateDisplay" class="tabular">--.--.----</span>
+              <span id="shiftedMark" class="hidden" style="font-size:10px;">✎</span>
+              <input type="date" id="dateInput" aria-label="Dátum tréningu" />
+            </label>
+            <span class="step-counter tabular" id="stepCounter">1 / 13</span>
+            <span class="step-title" id="stepTitle">Warm-Up &amp; McGill</span>
+            <span class="mode-badge-mini hidden" id="deloadBadge">DELOAD</span>
+          </div>
+          <button type="button" class="view-toggle-btn" id="btnToggleView">Všetko</button>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="stepProgressFill"></div></div>
+        <div class="pills-row" id="stepPillsRow"></div>
+      </nav>
+
+      <!-- STEP 0: WARM-UP & MCGILL BIG 3 -->
+      <article class="card step-fill" id="stepWarmupCard">
+        <button type="button" class="mcgill-head" id="mcgillToggleBtn" aria-expanded="true">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span class="badge-spine">SPINE GUARD</span>
+            <span style="font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Aktivácia &amp; McGill Big 3</span>
+          </div>
+          <span class="badge-neutral tabular" id="mcgillProgressText">0/2</span>
+        </button>
+
+        <div id="mcgillBody" style="display:flex;flex-direction:column;gap:8px;flex:1 1 auto;">
+          <div class="prep-grid">
+            <label class="prep-item">
+              <input type="checkbox" id="prepCardio" />
+              <span>
+                <span class="prep-title">1. Všeobecné zahriatie (10 min pás)</span>
+                <span class="prep-desc">Sklon 2,0 %, ~10 min/km — lubrikácia kĺbov.</span>
+              </span>
+            </label>
+            <label class="prep-item">
+              <input type="checkbox" id="prepMcgill" />
+              <span>
+                <span class="prep-title">2. Aktivácia McGill Big 3 (4–3–2 × 6–8 s)</span>
+                <span class="prep-desc">Curl-Up, Side Plank, Bird-Dog — dýchanie „cez slamku“.</span>
+              </span>
+            </label>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:12px;color:var(--ink-sec);">Bezpečnostný strop: <strong style="color:var(--spine);" id="warmupRpeCap">RPE 7.0–7.5</strong></span>
+            <button type="button" class="mini-btn accent" id="btnToggleSpinal" aria-expanded="false">Technika a zákazy</button>
+          </div>
+
+          <div id="spinalDrawer" class="spinal-grid hidden">
+            <div class="spinal-box">
+              <h4>Modified Curl-Up</h4>
+              <p>Dlaň pod driekom nesmie cítiť zvýšený tlak pri zdvihu hlavy a hrudníka.</p>
+            </div>
+            <div class="spinal-box">
+              <h4>Side Plank &amp; Bird-Dog</h4>
+              <p>360° lateral brace. Pri Bird-Dogu odlepte končatiny 2–3 cm, päta nízko.</p>
+            </div>
+            <div class="spinal-box">
+              <h4>Zákazy &amp; stop signál</h4>
+              <p>Vyradené: RDL, ťažké voľné drepy, hyperextenzie so záťažou.</p>
+            </div>
+          </div>
+
+          <div class="step-footer-nav">
+            <button type="button" class="btn primary" style="width:100%;" id="btnWarmupNext">Ďalej: #1 Matrix Seated Leg Press →</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- EXERCISE LIST -->
+      <section class="exercise-list" id="exerciseList" aria-label="Zoznam cvikov" style="display:flex;flex-direction:column;gap:12px;"></section>
+
+      <!-- FINAL STEP: SOP RAMPING & REPORT DŇA -->
+      <section class="card step-fill hidden" id="stepReportCard">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <h2 style="margin:0;font-size:16px;font-weight:800;">SOP Ramping W1–W4 &amp; Report dňa</h2>
+          <div class="btn-row" style="flex:0 0 auto;">
+            <button type="button" class="btn tint" style="min-height:36px;padding:0 10px;font-size:12px;" id="btnSaveRecords">Uložiť výkony (PR)</button>
+            <button type="button" class="btn" style="min-height:36px;padding:0 10px;font-size:12px;" id="btnCopyReport">Kopírovať report</button>
+            <button type="button" class="btn primary" style="min-height:36px;padding:0 10px;font-size:12px;" id="btnPushReport">Uložiť do Sheets</button>
+          </div>
+        </div>
+
+        <div class="sop-table-wrap">
+          <table class="sop-table">
+            <thead>
+              <tr><th>Séria</th><th>% Váhy</th><th>Opakovania</th><th>Pauza</th><th>Objem</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>W1</strong></td><td class="tabular">50 %</td><td>10 op. (Aklimatizácia: 5 / 8)</td><td class="tabular">45 s</td><td>Mimo objemu</td></tr>
+              <tr><td><strong>W2</strong></td><td class="tabular">70 %</td><td>5 op. (Aklimatizácia 2×: 4)</td><td class="tabular">60 s</td><td>Mimo objemu</td></tr>
+              <tr><td><strong>W3</strong></td><td class="tabular">85 %</td><td>2 op.</td><td class="tabular">60–90 s</td><td>Mimo objemu</td></tr>
+              <tr><td><strong>W4</strong></td><td class="tabular">95 %</td><td>1 op.</td><td class="tabular">120 s</td><td>Mimo objemu</td></tr>
+              <tr><td><strong>S1–S4</strong></td><td class="tabular">100 %</td><td>Podľa cieľa (RPE 7.0–7.5)</td><td class="tabular">60–120 s</td><td><strong>100 % v tonáži</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <pre class="report-pre tabular" id="dayReportPreview"></pre>
+
+        <div class="btn-row">
+          <button type="button" class="btn" id="btnCopyTsvReport">Kopírovať TSV (S1–S4)</button>
+          <button type="button" class="btn" id="btnExportCsvReport">Export CSV</button>
+        </div>
+
+        <div class="step-footer-nav">
+          <button type="button" class="btn" id="btnReportPrev">← Späť</button>
+          <button type="button" class="btn tint" id="btnReportHome">Na začiatok (Warm-Up)</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- DESKTOP STICKY SIDEBAR -->
+    <aside class="sidebar" aria-label="Ovládací panel a telemetria">
+      <!-- ČASOVAČ -->
+      <section class="side-card" id="desktopTimerCard" data-state="idle">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <span class="side-label">Časovač pauzy</span>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="mini-btn" onclick="startRestTimer(45, 'W1 zahriatie')">45s</button>
+            <button type="button" class="mini-btn" onclick="startRestTimer(60, 'Izolácia / W2')">60s</button>
+            <button type="button" class="mini-btn accent" onclick="startRestTimer(90, 'Viackĺbový')">90s</button>
+            <button type="button" class="mini-btn" onclick="startRestTimer(120, 'Ťažká / W4')">120s</button>
+          </div>
+        </div>
+        <div class="timer-box-d">
+          <span class="timer-disp-d tabular" id="dTimerDisplay">01:30</span>
+          <button type="button" class="hdr-btn icon-only" onclick="resetTimer()" title="Resetovať">↺</button>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="dTimerFill" style="width:0%;"></div></div>
+        <div style="font-size:12px;color:var(--ink-sec);" id="dTimerCtx">Pripravený · Vyberte pauzu</div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+          <button type="button" class="btn primary" style="grid-column:span 2;" id="dTimerToggle" onclick="toggleTimerPause()">▶ Štart pauzy</button>
+          <button type="button" class="btn tabular" onclick="addTimerSeconds(15)">+15s</button>
+        </div>
+        <div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;">
+          <button type="button" class="mini-btn tabular" style="height:34px;" onclick="addTimerSeconds(-15)">−15s</button>
+          <button type="button" class="mini-btn" style="height:34px;" id="dSoundBtn" onclick="toggleSound()">Zvuk: Zap</button>
+          <button type="button" class="mini-btn" style="height:34px;" id="dVibBtn" onclick="toggleVibrate()">Vibr.: Zap</button>
+        </div>
+
+        <div class="vol-row">
+          <span>Hlasitosť</span>
+          <input type="range" min="0" max="100" step="5" value="85" id="dVolSlider" />
+          <span class="vol-val tabular" id="dVolVal">85 %</span>
+          <button type="button" class="mini-btn" onclick="playTestTone()">Test</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <span class="side-label">Always On Display (Wake Lock)</span>
+          <div class="seg cols-3">
+            <button type="button" data-aod="auto" onclick="setAodMode('auto')">Auto</button>
+            <button type="button" data-aod="on" onclick="setAodMode('on')">Zap</button>
+            <button type="button" data-aod="off" onclick="setAodMode('off')">Vyp</button>
+          </div>
+          <div style="font-size:11px;color:var(--ink-muted);" id="dAodStatus">Režim Auto: displej svieti pri pauze.</div>
+        </div>
+      </section>
+
+      <!-- KPI TELEMETRIA -->
+      <section class="side-card">
+        <span class="side-label">KPI Telemetria dňa</span>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <span class="side-label" style="font-size:9px;">Objem (S1–S4)</span>
+            <span class="kpi-val tabular" id="kpiVol">0 kg</span>
+            <span class="kpi-sub">Len pracovné série</span>
+          </div>
+          <div class="kpi-box">
+            <span class="side-label" style="font-size:9px;">Cviky</span>
+            <span class="kpi-val tabular" id="kpiProg">0 / 11</span>
+            <span class="kpi-sub tabular" id="kpiSets">0 sérií</span>
+          </div>
+          <div class="kpi-box">
+            <span class="side-label" style="font-size:9px;">Max. váha</span>
+            <span class="kpi-val tabular" id="kpiMax">— kg</span>
+            <span class="kpi-sub" id="kpiMaxEx">Bez záznamu</span>
+          </div>
+          <div class="kpi-box">
+            <span class="side-label" style="font-size:9px;">Strop RPE</span>
+            <span class="kpi-val tabular" id="kpiRpe">7.0–7.5</span>
+            <span class="kpi-sub ok" id="kpiSafety">RIR 2–3 · Driek OK</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- REŽIMY & ZÁLOHA -->
+      <section class="side-card">
+        <span class="side-label">Režim intenzity</span>
+        <div class="seg">
+          <button type="button" id="dModeStd" onclick="setIntensityMode('standard')">Štandard (7.5)</button>
+          <button type="button" id="dModeDeload" onclick="setIntensityMode('reentry')">Deload (6.5–7.0)</button>
+        </div>
+
+        <span class="side-label" style="margin-top:2px;">Zaokrúhlenie W1–W4</span>
+        <div class="seg">
+          <button type="button" id="dRoundExact" onclick="setRoundingMode('exact')">Presne (0,1 kg)</button>
+          <button type="button" id="dRoundPlates" onclick="setRoundingMode('plates')">Kotúče (2,5 kg)</button>
+        </div>
+
+        <div class="sep"></div>
+        <span class="side-label">Záloha dát (JSON, kompatibilná s v10)</span>
+        <div class="btn-row">
+          <button type="button" class="btn" style="min-height:36px;font-size:12px;" onclick="exportBackupJson()">Záloha JSON</button>
+          <button type="button" class="btn tint" style="min-height:36px;font-size:12px;" onclick="triggerImportJson()">Obnoviť JSON</button>
+        </div>
+        <div class="sep"></div>
+        <button type="button" class="btn" style="min-height:36px;font-size:12px;" onclick="openModal('modalSessions')">Tréningy v Google Sheets</button>
+      </section>
+    </aside>
+  </div>
+
+  <!-- MOBILE STICKY BOTTOM DOCK -->
+  <footer class="mobile-dock" id="mobileDock" data-state="idle">
+    <div class="dock-progress"><div class="dock-progress-fill" id="mTimerFill"></div></div>
+    <div class="dock-inner">
+      <button type="button" class="dock-nav" id="mBtnPrev" aria-label="Predošlý krok">‹</button>
+      <div class="dock-timer">
+        <div class="dt-info">
+          <span class="dt-ctx" id="mTimerCtx">PAUZA</span>
+          <span class="dt-time tabular" id="mTimerDisplay">01:30</span>
+        </div>
+        <div class="dt-btns">
+          <button type="button" class="dt-btn tabular" onclick="addTimerSeconds(-15)" aria-label="Mínus 15 sekúnd">−15</button>
+          <button type="button" class="dt-btn tabular" onclick="addTimerSeconds(15)" aria-label="Plus 15 sekúnd">+15</button>
+          <button type="button" class="dt-btn play" id="mTimerToggle" onclick="toggleTimerPause()">Štart</button>
+        </div>
+      </div>
+      <button type="button" class="dock-nav next" id="mBtnNext" aria-label="Ďalší krok">›</button>
+    </div>
+  </footer>
+</div>
+
+<!-- SESSION PICKER MODAL -->
+<div class="overlay" id="modalSessions">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2>Tréningy &amp; Google Sheets</h2>
+      <button type="button" class="hdr-btn icon-only" data-close="modalSessions">✕</button>
+    </div>
+
+    <div class="seg cols-3">
+      <button type="button" id="mDayTab-A" onclick="switchDayOrSession('A'); closeModal('modalSessions');">Full Body A</button>
+      <button type="button" id="mDayTab-B" onclick="switchDayOrSession('B'); closeModal('modalSessions');">Full Body B</button>
+      <button type="button" id="mDayTab-C" onclick="switchDayOrSession('C'); closeModal('modalSessions');">Full Body C</button>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="btnFetchSheets">↻ Obnoviť zo Sheets</button>
+      <button type="button" class="btn tint" id="btnPickToday">Dnešný / najbližší</button>
+    </div>
+    <p class="hint" id="sessionsHint">Klikni na blok zo Sheets (podľa dátumu) alebo prepni typ A / B / C hore.</p>
+    <div class="session-list" id="sessionList"></div>
+  </div>
+</div>
+
+<!-- SETTINGS & AUDIO & AOD MODAL -->
+<div class="overlay" id="modalSettings">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2>Nastavenia, Zvuk &amp; Sheets</h2>
+      <button type="button" class="hdr-btn icon-only" data-close="modalSettings">✕</button>
+    </div>
+
+    <!-- Hlasitosť notifikácie -->
+    <div class="field">
+      <label>Hlasitosť notifikácie časovača (Web Audio → hlasitosť Médií)</label>
+      <div class="vol-row">
+        <input type="range" min="0" max="100" step="5" value="85" id="mVolSlider" />
+        <span class="vol-val tabular" id="mVolVal">85 %</span>
+        <button type="button" class="mini-btn accent" onclick="playTestTone()">Test</button>
+      </div>
+      <div class="btn-row" style="margin-top:4px;">
+        <button type="button" class="btn" style="min-height:36px;font-size:12px;" id="mSoundBtn" onclick="toggleSound()">Zvuk: Zap</button>
+        <button type="button" class="btn" style="min-height:36px;font-size:12px;" id="mVibBtn" onclick="toggleVibrate()">Vibrácie: Zap</button>
+      </div>
+    </div>
+
+    <!-- Always On Display -->
+    <div class="field">
+      <label>Always On Display (Screen Wake Lock)</label>
+      <div class="seg cols-3">
+        <button type="button" data-aod="auto" onclick="setAodMode('auto')">Auto</button>
+        <button type="button" data-aod="on" onclick="setAodMode('on')">Zap</button>
+        <button type="button" data-aod="off" onclick="setAodMode('off')">Vyp</button>
+      </div>
+      <p class="hint" id="mAodStatus">Auto: drží displej zapnutý len počas pauzy (šetrí batériu).</p>
+    </div>
+
+    <div class="sep"></div>
+
+    <!-- Predvoľby časovača -->
+    <div class="field">
+      <label>Rýchle predvoľby časovača</label>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+        <button type="button" class="btn tabular" style="min-height:36px;font-size:12px;" onclick="startRestTimer(45,'W1 zahriatie');closeModal('modalSettings');">45s</button>
+        <button type="button" class="btn tabular" style="min-height:36px;font-size:12px;" onclick="startRestTimer(60,'Izolácia / W2');closeModal('modalSettings');">60s</button>
+        <button type="button" class="btn tint tabular" style="min-height:36px;font-size:12px;" onclick="startRestTimer(90,'Viackĺbový');closeModal('modalSettings');">90s</button>
+        <button type="button" class="btn tabular" style="min-height:36px;font-size:12px;" onclick="startRestTimer(120,'Ťažká / W4');closeModal('modalSettings');">120s</button>
+      </div>
+    </div>
+
+    <!-- Režimy z v10 -->
+    <div class="field">
+      <label>Režim intenzity &amp; zaokrúhlenie W1–W4</label>
+      <div class="seg">
+        <button type="button" id="mModeStd" onclick="setIntensityMode('standard')">Štandard (7.5)</button>
+        <button type="button" id="mModeDeload" onclick="setIntensityMode('reentry')">Deload (6.5–7.0)</button>
+      </div>
+      <div class="seg" style="margin-top:4px;">
+        <button type="button" id="mRoundExact" onclick="setRoundingMode('exact')">W1–W4: 0,1 kg</button>
+        <button type="button" id="mRoundPlates" onclick="setRoundingMode('plates')">W1–W4: 2,5 kg</button>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <span>Tmavý režim (šetrí OLED batériu)</span>
+      <input type="checkbox" id="cfgDark" />
+    </div>
+    <div class="toggle-row">
+      <span>Auto-prechod pri supersérii (0 s pauza)</span>
+      <input type="checkbox" id="cfgAutoAdvance" checked />
+    </div>
+
+    <div class="sep"></div>
+
+    <!-- Google Sheets prepojenie -->
+    <div class="field">
+      <label for="cfgUrl">Apps Script Web App URL (končí na /exec)</label>
+      <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+    </div>
+    <div class="field">
+      <label for="cfgToken">API Token (voliteľné)</label>
+      <input type="password" id="cfgToken" placeholder="prázdne = bez tokenu" />
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="btnSaveCfg">Uložiť &amp; načítať Sheets</button>
+    </div>
+    <p class="hint" id="cfgStatus">Stav: lokálne dáta pripravené.</p>
+
+    <div class="sep"></div>
+
+    <!-- Export, Záloha, Reset -->
+    <div class="btn-row">
+      <button type="button" class="btn" onclick="copySheetsTsv(this)">Kopírovať TSV</button>
+      <button type="button" class="btn" onclick="exportDayCsv()">Export CSV</button>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn" onclick="exportBackupJson()">Záloha JSON</button>
+      <button type="button" class="btn tint" onclick="triggerImportJson()">Obnoviť JSON</button>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn danger-outline" onclick="resetCurrentDay(this)">Vynulovať deň (2× klik)</button>
+    </div>
+    <button type="button" class="btn primary hidden" id="btnInstallPwa">📲 Nainštalovať ako aplikáciu</button>
+  </div>
+</div>
+
+<input type="file" id="importJsonInput" accept="application/json,.json" class="hidden" onchange="importBackupJson(this)" />
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // Rovnaký kľúč ako v2 kvôli zachovaniu uloženej /exec URL a lokálnych dát pri upgrade
+  const STORAGE_KEY = 'gym_v9_pwa_state_v1';
+  const WEIGHT_STEPS = [2.5, 1, 5, 0.5];
+
+  // Kompletný tréningový plán z pôvodnej v10 (index (2).html)
+  const WORKOUT_PLAN = {
+    A: {
+      id: 'A',
+      heading: 'Streda: Full Body A — Heavy Base (Matrix)',
+      subheading: '11 cvikov · Pracovné série S1–S4 · Strop RPE 7.0–7.5',
+      exercises: [
+        {
+          id: 'A1', num: '1', name: 'Matrix Seated Leg Press', warmupType: 'full', warmupLabel: 'W1–W4 Ramping',
+          target: '3 × 8–10', targetSets: 3, targetReps: 10, restSec: 120, restLabel: '120 s',
+          defaultEst: 140, reentryEst: 125, isBodyweight: false,
+          settingsFields: [{ key: 'seat', label: 'Sedadlo', placeholder: 'napr. 4' }, { key: 'stop', label: 'Doraz', placeholder: 'napr. 2', defaultVal: '6' }],
+          note: 'RPE 7.5 — Zalisovaný zadok v opierke, nohy na šírku ramien. STOP pred retroverziou panvy.'
+        },
+        {
+          id: 'A2', num: '2', name: 'Matrix Seated Leg Curl', warmupType: 'accl1', warmupLabel: '1× Aklimatizácia',
+          target: '3 × 8–10', targetSets: 3, targetReps: 10, restSec: 90, restLabel: '90 s',
+          defaultEst: 50, reentryEst: 47.5, isBodyweight: false,
+          settingsFields: [{ key: 'seat', label: 'Sedadlo', placeholder: 'napr. 3', defaultVal: '6' }, { key: 'pad', label: 'Zarážka', placeholder: 'napr. 4', defaultVal: '4' }, { key: 'pivot', label: 'Čap', placeholder: 'napr. 2', defaultVal: '2' }],
+          note: 'RPE 7.5 — Žltý čap zarovnaný na osi kolena, pomalá 2 s excentrika bez pohybu drieku.'
+        },
+        {
+          id: 'A3', num: '3', name: 'Matrix Lat Pulldown (Široký / Neutrál)', warmupType: 'full', warmupLabel: 'W1–W4 Ramping',
+          target: '3 × 8–10', targetSets: 3, targetReps: 10, restSec: 90, restLabel: '90 s',
+          defaultEst: 85, reentryEst: 70, isBodyweight: false,
+          settingsFields: [{ key: 'thigh', label: 'Stehnová op.', placeholder: 'napr. 5', defaultVal: '2' }, { key: 'grip', label: 'Úchop', placeholder: 'Široký / Neutrál' }],
+          note: 'RPE 7.5 — Hrudník hore, kontrolovaný ťah bez zakláňania driekovej chrbtice.'
+        },
+        {
+          id: 'A4', num: '4', name: 'Chest-Supported Machine Row', warmupType: 'accl1', warmupLabel: '1× Aklimatizácia',
+          target: '3 × 8–10', targetSets: 3, targetReps: 10, restSec: 90, restLabel: '90 s',
+          defaultEst: 75, reentryEst: 65, isBodyweight: false,
+          settingsFields: [{ key: 'chest', label: 'Hrudná op.', placeholder: 'napr. 3', defaultVal: '6' }, { key: 'seat', label: 'Sedadlo', placeholder: 'napr. 4', defaultVal: '4' }],
+          note: 'RPE 7.5 — Hrudník pevne na opierke, 1 s kontrakcia lopatiek, nulový strihový stres.'
+        },
+        {
+          id: 'A5', num: '5', name: 'Matrix Converging Chest Press', warmupType: 'full', warmupLabel: 'W1–W4 Ramping',
+          target: '3 × 8–10', targetSets: 3, targetReps: 10, restSec: 90, restLabel: '90 s',
+          defaultEst: 70, reentryEst: 60, isBodyweight: false,
+          settingsFields: [{ key: 'seat', label: 'Sedadlo', placeholder: 'napr. 4', defaultVal: '3' }],
+          note: 'RPE 7.5 — Rukoväte v úrovni stredného hrudníka, lopatky stabilizované v opierke.'
+        },
+        {
+          id: 'A6', num: '6', name: 'Shoulder Press na stroji (v sede)', warmupType: 'accl1', warmupLabel: '1× Aklimatizácia',
+          target: '3 × 8–10', targetSets: 3, targetReps: 10, restSec: 90, restLabel: '90 s',
+          defaultEst: 45, reentryEst: 35, isBodyweight: false,
+          settingsFields: [{ key: 'seat', label: 'Sedadlo', placeholder: 'napr. 3', defaultVal: '5' }],
+          note: 'RPE 7.5 — Plná opora chrbta, pevný neutrálny driek bez prehnutej krížovej lordózy.'
+        },
+        {
+          id: 'A7', num: '7', name: 'gym80 Pure Kraft Lateral Raise (Shoulder Lateral Raise Dual)', warmupType: 'direct', warmupLabel: 'Priamo S1–S2',
+          target: '2 × 12–15', targetSets: 2, targetReps: 12, restSec: 60, restLabel: '60 s',
+          defaultEst: 15, reentryEst: 12.5, isBodyweight: false,
+          settingsFields: [{ key: 'seat', label: 'Sedadlo', placeholder: 'napr. 3', defaultVal: '4' }, { key: 'pulley', label: 'Kladka / Ram.', placeholder: 'napr. 2' }],
+          note: 'RPE 7.5 — Čistá izolácia stredného deltoidu bez švihu trupom.'
+        },
+        {
+          id: 'A8a', num: '8A', name: 'Biceps zdvih na kladke', warmupType: 'direct', warmupLabel: 'Priamo S1–S2',
+          target: '2 × 10–12', targetSets: 2, targetReps: 10, restSec: 0, restLabel: '0 s (Superséria s 8B)',
+          defaultEst: 30, reentryEst: 25, isBodyweight: false,
+          settingsFields: [{ key: 'pulley', label: 'Spodná kladka / Adaptér', defaultVal: 'Spodná kladka / rovná tyč' }],
+          note: 'Superséria s 8B — Lakte fixované pri tele, prechod priamo na 8B bez prestávky.'
+        },
+        {
+          id: 'A8b', num: '8B', name: 'Triceps stláčanie kladky (Pushdown)', warmupType: 'direct', warmupLabel: 'Priamo S1–S2',
+          target: '2 × 10–12', targetSets: 2, targetReps: 10, restSec: 60, restLabel: '60 s (až po 8B)',
+          defaultEst: 35, reentryEst: 30, isBodyweight: false,
+          settingsFields: [{ key: 'pulley', label: 'Horná kladka / Adaptér', defaultVal: 'Horná kladka / lano' }],
+          note: 'Pauza 60 s až po dokončení 8B — Plná extenzia tricepsu, spevnený trup.'
+        },
+        {
+          id: 'A9a', num: '9A', name: 'McGill Core: Bird-Dog', warmupType: 'core', warmupLabel: 'Core izometria',
+          target: '2 × 6 op. (8 s)', targetSets: 2, targetReps: 6, restSec: 0, restLabel: '0 s (Superséria s 9B)',
+          defaultEst: 0, reentryEst: 0, isBodyweight: true,
+          settingsFields: [{ key: 'setup', label: 'Stanovište', defaultVal: 'Podložka / vlastná váha' }],
+          note: 'Superséria s 9B — 360° lateral brace, odlepenie 2–3 cm pred vystretím, nízka päta.'
+        },
+        {
+          id: 'A9b', num: '9B', name: 'McGill Core: Side Plank', warmupType: 'core', warmupLabel: 'Core izometria',
+          target: '2 × 20–30 s', targetSets: 2, targetReps: 20, restSec: 60, restLabel: '60 s',
+          defaultEst: 0, reentryEst: 0, isBodyweight: true,
+          settingsFields: [{ key: 'setup', label: 'Stanovište', defaultVal: 'Podložka / vlastná váha' }],
+          note: 'Priamka telo–panva–päty. Zostať pevný pri zostupe na kolená. Zákaz hyperextenzií!'
+        }
+      ]
+    },
+    B: {
+      id: 'B',
+      heading: 'Sobota: Full Body B — Upper & Quad Focus (Matrix)',
+      subheading: '8 cvikov · Predúnava kvadricepsov, vrch tela a bočné deltoidy · Strop RPE 7.0–7.5',
+      exercises: [
+        {
+          id: 'B1', num: '1', name: 'Predkopávanie na stroji (Pre-exhaustion)', warmupType: 'accl2', warmupLabel: '2× Aklimatizácia',
+          target: '3 × 12–15', targetSets: 3, targetReps: 12, restSec: 60, restLabel: '60 s',
+          defaultEst: 45, reentryEst: 40, isBodyweight: false,
+          settingsFields: [{ key: 'seat', label: 'Sedadlo', placeholder: 'napr. 3' }, { key: 'shin', label: 'Holenný valec', placeholder: 'napr. 4' }],
+          note: 'RPE 7.0 — Predúnava kvadricepsov znižuje potrebu ťažkej váhy na Leg Presse.'
+        },
+        {
+          id: 'B2', num: '2', name: 'Matrix Seated Leg Press', warmupType: 'accl2', warmupLabel: '2× Aklimatizácia',
+          target: '3 × 10–12', targetSets: 3, targetReps: 10, restSec: 120, restLabel: '120 s',
+          defaultEst: 140, reentryEst: 125, isBodyweight: false,
+          settingsFields: [{ key: 'seat', label: 'Sedadlo', placeholder: 'napr. 4' }, { key: 'stop', label: 'Doraz', placeholder: 'napr. 2', defaultVal: '6' }],
+          note: 'RPE 7.0–7.5 — Hlboký rozsah pohybu bez odlepenia panvy od opierky.'
+        },
+        {
+          id: 'B3', num: '3', name: 'Incline Dumbbell Press (Šikmá lavica)', warmupType: 'full', warmupLabel: 'W1–W4 Ramping',
+          target: '3 × 8–10', targetSets: 3, targetReps: 10, restSec: 90, restLabel: '90–120 s',
+          defaultEst: 60, reentryEst: 55, isBodyweight: false,
+          settingsFields: [{ key: 'angle', label: 'Sklon lavice', defaultVal: '30°' }, { key: 'pin', label: 'Dierka', placeholder: 'napr. 3' }],
+          note: 'RPE 7.5 — Sklon 30°, pevné nohy v zemi, neutrálny driek bez mostovania.'
+        },
+        {
+          id: 'B4', num: '4', name: 'Chest-Supported Row / Cable Row', warmupType: 'full', warmupLabel: 'W1–W4 Ramping',
+          target: '3 × 10', targetSets: 3, targetReps: 10, restSec: 90, restLabel: '90 s',
+          defaultEst: 75, reentryEst: 70, isBodyweight: false,
+          settingsFields: [{ key: 'chest', label: 'Hrudná op.', placeholder: 'napr. 3', defaultVal: '6' }, { key: 'seat', label: 'Sedadlo', placeholder: 'napr. 4', defaultVal: '4' }],
+          note: 'RPE 7.5 — Ťah lakťami k pásu, hrudník na opierke, nulový strihový stres na driek.'
+        },
+        {
+          id: 'B5', num: '5', name: 'Pec-Deck stroj (Chest Fly)', warmupType: 'direct', warmupLabel: 'Priamo S1–S2',
+          target: '2 × 12–15', targetSets: 2, targetReps: 12, restSec: 60, restLabel: '60 s',
+          defaultEst: 45, reentryEst: 42.5, isBodyweight: false,
+          settingsFields: [{ key: 'seat', label: 'Sedadlo', placeholder: 'napr. 4' }, { key: 'arms', label: 'Ramená stroja', placeholder: 'napr. 2' }],
+          note: 'RPE 7.5 — Izolácia prsných svalov v natiahnutí, kontrolovaná negatívna fáza.'
+        },
+        {
+          id: 'B6', num: '6', name: 'gym80 Pure Kraft Lateral Raise (Shoulder Lateral Raise Dual)', warmupType: 'direct', warmupLabel: 'Priamo S1–S3',
+          target: '3 × 12–15', targetSets: 3, targetReps: 12, restSec: 60, restLabel: '60 s',
+          defaultEst: 15, reentryEst: 12.5, isBodyweight: false,
+          settingsFields: [{ key: 'seat', label: 'Sedadlo', placeholder: 'napr. 3', defaultVal: '4' }, { key: 'pulley', label: 'Kladka / Ram.', placeholder: 'napr. 2' }],
+          note: 'RPE 7.5 — Pomalé 2 s spúšťanie, čistá technika pre bočné deltoidy.'
+        },
+        {
+          id: 'B7', num: '7', name: 'Biceps zdvihy v sede (šikmá lavica)', warmupType: 'direct', warmupLabel: 'Priamo S1–S2',
+          target: '2 × 10–12', targetSets: 2, targetReps: 10, restSec: 60, restLabel: '60 s',
+          defaultEst: 30, reentryEst: 30, isBodyweight: false,
+          settingsFields: [{ key: 'angle', label: 'Sklon lavice', placeholder: 'napr. 45° / 60°' }],
+          note: 'RPE 7.5 — Plná opora chrbta o lavicu eliminuje cheating trupom.'
+        },
+        {
+          id: 'B8', num: '8', name: 'Triceps kladka s lanom', warmupType: 'direct', warmupLabel: 'Priamo S1–S2',
+          target: '2 × 10–12', targetSets: 2, targetReps: 10, restSec: 60, restLabel: '60 s',
+          defaultEst: 35, reentryEst: 35, isBodyweight: false,
+          settingsFields: [{ key: 'pulley', label: 'Horná kladka', defaultVal: 'Horná kladka / lano' }],
+          note: 'RPE 7.5 — Rozťahovanie lana na spodku dráhy, lakte fixované pri tele.'
+        }
+      ]
+    },
+    C: {
+      id: 'C',
+      heading: 'Nedeľa: Full Body C — Posterior Chain & Core Stability (Matrix)',
+      subheading: '8 cvikov · Hamstringy, gluteály, šetrenie kĺbov a reset · Strop RPE 7.0–7.5',
+      exercises: [
+        {
+          id: 'C1', num: '1', name: 'Matrix Seated Leg Curl', warmupType: 'full', warmupLabel: 'W1–W4 Ramping',
+          target: '3 × 10–12', targetSets: 3, targetReps: 10, restSec: 90, restLabel: '90 s',
+          defaultEst: 50, reentryEst: 47.5, isBodyweight: false,
+          settingsFields: [{ key: 'seat', label: 'Sedadlo', placeholder: 'napr. 3', defaultVal: '6' }, { key: 'pad', label: 'Zarážka', placeholder: 'napr. 4', defaultVal: '4' }, { key: 'pivot', label: 'Čap', placeholder: 'napr. 2', defaultVal: '2' }],
+          note: 'RPE 7.5 — Dôraz na hamstringy v natiahnutí, 2 s excentrika, nulový tlak na driek.'
+        },
+        {
+          id: 'C2', num: '2', name: 'Matrix Converging Chest Press', warmupType: 'full', warmupLabel: 'W1–W4 Ramping',
+          target: '3 × 8–10', targetSets: 3, targetReps: 10, restSec: 90, restLabel: '90 s',
+          defaultEst: 70, reentryEst: 70, isBodyweight: false,
+          settingsFields: [{ key: 'seat', label: 'Sedadlo', placeholder: 'napr. 4', defaultVal: '3' }],
+          note: 'RPE 7.5 — Šetrenie kĺbov po sobotnom tréningu, konvergentná dráha pohybu.'
+        },
+        {
+          id: 'C3', num: '3', name: 'Lat Pulldown (Neutrálny / Paralelný)', warmupType: 'full', warmupLabel: 'W1–W4 Ramping',
+          target: '3 × 10', targetSets: 3, targetReps: 10, restSec: 90, restLabel: '90 s',
+          defaultEst: 75, reentryEst: 60, isBodyweight: false,
+          settingsFields: [{ key: 'thigh', label: 'Stehnová op.', placeholder: 'napr. 5', defaultVal: '2' }, { key: 'grip', label: 'Úchop', defaultVal: 'Neutrálny / paralelný' }],
+          note: 'RPE 7.5 — Nezávislé ramená Matrix, masívna kontrakcia bez záklonu drieku.'
+        },
+        {
+          id: 'C4', num: '4', name: 'Facepulls na kladke s lanom', warmupType: 'direct', warmupLabel: 'Priamo S1–S3',
+          target: '3 × 12–15', targetSets: 3, targetReps: 12, restSec: 60, restLabel: '60 s',
+          defaultEst: 27.5, reentryEst: 27.5, isBodyweight: false,
+          settingsFields: [{ key: 'pulley', label: 'Výška kladky', defaultVal: 'Úroveň tváre' }],
+          note: 'RPE 7.5 — Ťahať k čelu/očiam, externá rotácia pre zdravie ramenných rotátorov.'
+        },
+        {
+          id: 'C5', num: '5', name: 'Glute Bridge / Hip Thrust na stroji', warmupType: 'accl2', warmupLabel: '2× Aklimatizácia',
+          target: '2–3 × 12', targetSets: 3, targetReps: 12, restSec: 90, restLabel: '90 s',
+          defaultEst: 40, reentryEst: 40, isBodyweight: false,
+          settingsFields: [{ key: 'back', label: 'Opierka', placeholder: 'napr. 2' }, { key: 'belt', label: 'Pás / Valec', placeholder: 'napr. 3' }],
+          note: 'RPE 7.0 — 2 s kontrakcia gluteálov na vrchole na odľahčenie drieku.'
+        },
+        {
+          id: 'C6', num: '6', name: 'Biceps Hammer v sede s oporou', warmupType: 'direct', warmupLabel: 'Priamo S1–S2',
+          target: '2 × 10–12', targetSets: 2, targetReps: 10, restSec: 60, restLabel: '60 s',
+          defaultEst: 30, reentryEst: 30, isBodyweight: false,
+          settingsFields: [{ key: 'angle', label: 'Sklon lavice', placeholder: 'napr. 75°' }],
+          note: 'RPE 7.5 — Brachialis a predlaktie, lakte uzamknuté, opora chrbta.'
+        },
+        {
+          id: 'C7', num: '7', name: 'Triceps nad hlavou s lanom na kladke', warmupType: 'direct', warmupLabel: 'Priamo S1–S2',
+          target: '2 × 12', targetSets: 2, targetReps: 12, restSec: 60, restLabel: '60 s',
+          defaultEst: 30, reentryEst: 30, isBodyweight: false,
+          settingsFields: [{ key: 'pulley', label: 'Výška kladky', defaultVal: 'Stredná / horná kladka' }],
+          note: 'RPE 7.5 — Dlhá hlava tricepsu v natiahnutí, 360° core brace.'
+        },
+        {
+          id: 'C8', num: '8', name: 'McGill Big 3 (Curl-Up + Side Plank + Bird-Dog)', warmupType: 'core', warmupLabel: 'Core reset',
+          target: '2 série (4–3–2 × 8 s)', targetSets: 2, targetReps: 2, restSec: 60, restLabel: '60 s',
+          defaultEst: 0, reentryEst: 0, isBodyweight: true,
+          settingsFields: [{ key: 'setup', label: 'Stanovište', defaultVal: 'Podložka / vlastná váha' }],
+          note: 'Neuromuskulárny reset chrbtice a lumbálna stabilita. ZÁKAZ hyperextenzií!'
+        }
+      ]
+    }
+  };
+
+  function toLocalISO(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function formatSkDate(iso) {
+    if (!iso) return 'Bez dátumu';
+    const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return iso;
+    return `${Number(m[3])}.${Number(m[2])}.${m[1]}`;
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function formatNumSk(num) {
+    if (num === null || num === undefined || num === '' || isNaN(Number(num))) return '0';
+    const r = Math.round(Number(num) * 100) / 100;
+    return String(r).replace('.', ',');
+  }
+
+  function formatIntSk(num) {
+    return Math.round(Number(num) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  }
+
+  function parseFloatLoose(v) {
+    if (v === null || v === undefined || String(v).trim() === '') return NaN;
+    return parseFloat(String(v).trim().replace(',', '.'));
+  }
+
+  function buildMetaIndex() {
+    const map = {};
+    ['A', 'B', 'C'].forEach((d) => {
+      WORKOUT_PLAN[d].exercises.forEach((ex) => { map[ex.id] = ex; });
+    });
+    return map;
+  }
+  const META_BY_ID = buildMetaIndex();
+
+  function defaultLocalSessions() {
+    const today = toLocalISO(new Date());
+    return ['A', 'B', 'C'].map((t, i) => ({
+      blockIndex: i,
+      title: WORKOUT_PLAN[t].heading,
+      type: t,
+      dateRow: null,
+      date: today,
+      originalDate: today,
+      sheetRows: {} // { exId: { row, name, rawNote } }
+    }));
+  }
+
+  function defaultState() {
+    return {
+      activeDay: 'A',
+      currentStep: 0, // 0=Warm-Up, 1..N=exercises, N+1=Report
+      stepViewMode: 'step',
+      intensityMode: 'standard',
+      roundingMode: 'exact',
+      weightStepIdx: 0,
+      dark: false,
+      autoAdvance: true,
+      soundOn: true,
+      vibrateOn: true,
+      timerVolume: 85,
+      aodMode: 'auto', // 'auto' | 'on' | 'off'
+      apiUrl: '',
+      apiToken: '',
+      lastSync: null,
+      prep: { A: { cardio: false, mcgill: false }, B: { cardio: false, mcgill: false }, C: { cardio: false, mcgill: false } },
+      machineSettings: {},
+      logs: {},
+      exerciseRecords: {},
+      sessionsMeta: defaultLocalSessions(), // metadata zo Sheets (dateRow, date, originalDate, sheetRows)
+      activeSessionIdx: 0,
+      dirtySessionKeys: {},
+      showOptionalSets: {} // { exId: true }
+    };
+  }
+
+  function getEstimatedWeight(ex, mode) {
+    const rec = state.exerciseRecords && state.exerciseRecords[ex.id];
+    const lastW = rec && typeof rec.lastWeight === 'number' && !isNaN(rec.lastWeight) ? rec.lastWeight : 0;
+    if (lastW > 0) {
+      if (mode === 'reentry') {
+        const deload = Math.round((lastW * 0.9) / 2.5) * 2.5;
+        return deload > 0 ? deload : ex.reentryEst;
+      }
+      return lastW;
+    }
+    return mode === 'reentry' ? ex.reentryEst : ex.defaultEst;
+  }
+
+  function ensureExerciseData(ex) {
+    if (!state.logs[ex.id]) {
+      state.logs[ex.id] = {
+        estWeight: getEstimatedWeight(ex, state.intensityMode),
+        warmupDone: {},
+        sets: [{ w: '', r: '' }, { w: '', r: '' }, { w: '', r: '' }, { w: '', r: '' }],
+        rpe: '',
+        noteText: ''
+      };
+    } else {
+      if (!Array.isArray(state.logs[ex.id].sets)) {
+        state.logs[ex.id].sets = [{ w: '', r: '' }, { w: '', r: '' }, { w: '', r: '' }, { w: '', r: '' }];
+      }
+      while (state.logs[ex.id].sets.length < 4) state.logs[ex.id].sets.push({ w: '', r: '' });
+      if (!state.logs[ex.id].warmupDone) state.logs[ex.id].warmupDone = {};
+      if (state.logs[ex.id].noteText === undefined) state.logs[ex.id].noteText = '';
+    }
+    if (!state.machineSettings[ex.id]) state.machineSettings[ex.id] = {};
+    ex.settingsFields.forEach((f) => {
+      const cur = state.machineSettings[ex.id][f.key];
+      if ((cur === undefined || cur === null || String(cur).trim() === '') && f.defaultVal) {
+        state.machineSettings[ex.id][f.key] = f.defaultVal;
+      } else if (cur === undefined) {
+        state.machineSettings[ex.id][f.key] = '';
+      }
+    });
+  }
+
+  function ensureAllData() {
+    ['A', 'B', 'C'].forEach((d) => WORKOUT_PLAN[d].exercises.forEach(ensureExerciseData));
+  }
+
+  function loadState() {
+    const base = defaultState();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && typeof p === 'object') {
+          if (p.apiUrl) base.apiUrl = p.apiUrl;
+          if (p.apiToken !== undefined) base.apiToken = p.apiToken;
+          if (typeof p.dark === 'boolean') base.dark = p.dark;
+          if (typeof p.autoAdvance === 'boolean') base.autoAdvance = p.autoAdvance;
+          if (typeof p.soundOn === 'boolean') base.soundOn = p.soundOn;
+          if (typeof p.vibrateOn === 'boolean') base.vibrateOn = p.vibrateOn;
+          if (typeof p.timerVolume === 'number' && !isNaN(p.timerVolume)) base.timerVolume = Math.max(0, Math.min(100, Math.round(p.timerVolume)));
+          if (p.aodMode === 'auto' || p.aodMode === 'on' || p.aodMode === 'off') base.aodMode = p.aodMode;
+          if (p.intensityMode === 'standard' || p.intensityMode === 'reentry') base.intensityMode = p.intensityMode;
+          if (p.roundingMode === 'exact' || p.roundingMode === 'plates') base.roundingMode = p.roundingMode;
+          if (p.stepViewMode === 'step' || p.stepViewMode === 'all') base.stepViewMode = p.stepViewMode;
+          if (typeof p.weightStepIdx === 'number') base.weightStepIdx = p.weightStepIdx % WEIGHT_STEPS.length;
+          if (p.activeDay && WORKOUT_PLAN[p.activeDay]) base.activeDay = p.activeDay;
+          if (typeof p.currentStep === 'number') base.currentStep = p.currentStep;
+          if (p.prep && typeof p.prep === 'object') base.prep = Object.assign(base.prep, p.prep);
+          if (p.machineSettings && typeof p.machineSettings === 'object') base.machineSettings = p.machineSettings;
+          if (p.logs && typeof p.logs === 'object') base.logs = p.logs;
+          if (p.exerciseRecords && typeof p.exerciseRecords === 'object') base.exerciseRecords = p.exerciseRecords;
+          if (Array.isArray(p.sessionsMeta) && p.sessionsMeta.length) base.sessionsMeta = p.sessionsMeta;
+          if (typeof p.activeSessionIdx === 'number') base.activeSessionIdx = p.activeSessionIdx;
+          if (p.dirtySessionKeys && typeof p.dirtySessionKeys === 'object') base.dirtySessionKeys = p.dirtySessionKeys;
+          if (p.showOptionalSets && typeof p.showOptionalSets === 'object') base.showOptionalSets = p.showOptionalSets;
+          if (p.lastSync) base.lastSync = p.lastSync;
+
+          // Migrácia zo staršej v2 štruktúry (ak mala `sessions` pole namiesto `sessionsMeta`)
+          if (!p.sessionsMeta && Array.isArray(p.sessions) && p.sessions.length) {
+            base.sessionsMeta = p.sessions.map((s, idx) => ({
+              blockIndex: s.blockIndex ?? idx,
+              title: s.title || WORKOUT_PLAN[s.type || 'A'].heading,
+              type: (s.type && WORKOUT_PLAN[s.type]) ? s.type : 'A',
+              dateRow: s.dateRow || null,
+              date: s.date || toLocalISO(new Date()),
+              originalDate: s.originalDate || s.date || toLocalISO(new Date()),
+              sheetRows: {}
+            }));
+          }
+        }
+      }
+    } catch (e) {}
+    return base;
+  }
+
+  let state = loadState();
+  ensureAllData();
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function curSessionMeta() {
+    if (!state.sessionsMeta[state.activeSessionIdx]) {
+      const idx = state.sessionsMeta.findIndex((s) => s.type === state.activeDay);
+      state.activeSessionIdx = idx >= 0 ? idx : 0;
+    }
+    return state.sessionsMeta[state.activeSessionIdx];
+  }
+
+  function sessionKey(meta) {
+    return meta && meta.dateRow ? `r${meta.dateRow}` : `d_${meta ? meta.type : state.activeDay}`;
+  }
+
+  function markDirty() {
+    const meta = curSessionMeta();
+    state.dirtySessionKeys[sessionKey(meta)] = true;
+    saveState();
+    renderSyncBtn();
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  /* ==========================
+     AUDIO + VIBRATE + WAKE LOCK
+     ========================== */
+  let audioCtx = null;
+  let wakeLock = null;
+  let timer = {
+    totalSec: 90,
+    remainingSec: 90,
+    endTime: null,
+    warned10: false,
+    hasStarted: false,
+    running: false,
+    done: false,
+    contextLabel: 'Pripravený',
+    intervalId: null
+  };
+
+  function unlockAudio() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+  }
+
+  // Perceptuálna krivka (prirodzenejšia na slúchadlách pri nižších %)
+  function effectiveGain() {
+    const vol = Math.max(0, Math.min(100, Number(state.timerVolume) || 0));
+    if (!state.soundOn || vol <= 0) return 0;
+    return Math.min(0.95, Math.pow(vol / 100, 1.75) * 0.95);
+  }
+
+  function playTone(freq, offsetSec, durSec, peakGain) {
+    if (!audioCtx || peakGain <= 0) return;
+    const t0 = audioCtx.currentTime + offsetSec;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0008, t0);
+    g.gain.linearRampToValueAtTime(peakGain, t0 + 0.015);
+    g.gain.setValueAtTime(peakGain, t0 + Math.max(0.025, durSec - 0.05));
+    g.gain.exponentialRampToValueAtTime(0.0008, t0 + durSec);
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    osc.start(t0);
+    osc.stop(t0 + durSec + 0.01);
+  }
+
+  function vibrate(pattern) {
+    if (!state.vibrateOn || !navigator.vibrate) return;
+    try { navigator.vibrate(pattern); } catch (e) {}
+  }
+
+  function playWarningBeep() {
+    const g = effectiveGain();
+    if (g > 0) {
+      try { unlockAudio(); playTone(784, 0, 0.22, g * 0.85); } catch (e) {}
+    }
+    vibrate(120);
+  }
+
+  function playFinishBeep() {
+    const g = effectiveGain();
+    if (g > 0) {
+      try {
+        unlockAudio();
+        [880, 880, 1046.5].forEach((f, i) => playTone(f, i * 0.24, 0.2, g));
+      } catch (e) {}
+    }
+    vibrate([200, 100, 200, 100, 300]);
+  }
+
+  function playTestTone() {
+    unlockAudio();
+    const g = effectiveGain();
+    if (g <= 0) {
+      showToast('Zvuk je vypnutý alebo na 0 %');
+      return;
+    }
+    playTone(880, 0, 0.14, g);
+    playTone(1046.5, 0.17, 0.16, g);
+    vibrate(60);
+    showToast(`Test hlasitosti: ${state.timerVolume} %`);
+  }
+
+  function setTimerVolume(val, preview) {
+    const v = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+    state.timerVolume = v;
+    if (v > 0 && !state.soundOn) state.soundOn = true;
+    saveState();
+    renderAudioAndAodUI();
+    if (preview && v > 0) playTestTone();
+  }
+
+  function toggleSound() {
+    unlockAudio();
+    state.soundOn = !state.soundOn;
+    saveState();
+    renderAudioAndAodUI();
+    showToast(state.soundOn ? `Zvuk zapnutý (${state.timerVolume} %)` : 'Zvuk vypnutý');
+  }
+
+  function toggleVibrate() {
+    state.vibrateOn = !state.vibrateOn;
+    saveState();
+    renderAudioAndAodUI();
+    if (state.vibrateOn) vibrate(70);
+    showToast(state.vibrateOn ? 'Vibrácie zapnuté' : 'Vibrácie vypnuté');
+  }
+
+  async function requestWakeLock() {
+    if (!('wakeLock' in navigator) || wakeLock || document.visibilityState !== 'visible') return;
+    try {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; renderAudioAndAodUI(); });
+    } catch (e) { wakeLock = null; }
+    renderAudioAndAodUI();
+  }
+
+  function releaseWakeLock() {
+    if (!wakeLock) return;
+    try { wakeLock.release(); } catch (e) {}
+    wakeLock = null;
+    renderAudioAndAodUI();
+  }
+
+  function syncWakeLock() {
+    if (state.aodMode === 'on' || (state.aodMode === 'auto' && timer.running)) {
+      requestWakeLock();
+    } else {
+      releaseWakeLock();
+    }
+  }
+
+  function setAodMode(mode) {
+    if (!['auto', 'on', 'off'].includes(mode)) return;
+    state.aodMode = mode;
+    saveState();
+    syncWakeLock();
+    renderAudioAndAodUI();
+    const label = mode === 'on' ? 'Always On: Zapnuté (stále svieti)' : (mode === 'auto' ? 'Always On: Auto (počas pauzy)' : 'Always On: Vypnuté');
+    showToast(label);
+  }
+
+  function cycleAodMode() {
+    const order = ['auto', 'on', 'off'];
+    const next = order[(order.indexOf(state.aodMode) + 1) % order.length];
+    setAodMode(next);
+  }
+
+  function renderAudioAndAodUI() {
+    const v = state.timerVolume;
+    ['dVolSlider', 'mVolSlider'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = String(v); });
+    ['dVolVal', 'mVolVal'].forEach((id) => { const el = document.getElementById(id); if (el) el.textContent = `${v} %`; });
+
+    const sTxt = state.soundOn ? 'Zvuk: Zap' : 'Zvuk: Vyp';
+    ['dSoundBtn', 'mSoundBtn'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) { el.textContent = sTxt; el.classList.toggle('accent', state.soundOn); }
+    });
+    const vTxt = state.vibrateOn ? 'Vibrácie: Zap' : 'Vibrácie: Vyp';
+    const dVib = document.getElementById('dVibBtn');
+    const mVib = document.getElementById('mVibBtn');
+    if (dVib) { dVib.textContent = state.vibrateOn ? 'Vibr.: Zap' : 'Vibr.: Vyp'; dVib.classList.toggle('accent', state.vibrateOn); }
+    if (mVib) { mVib.textContent = vTxt; mVib.classList.toggle('accent', state.vibrateOn); }
+
+    const supported = 'wakeLock' in navigator;
+    document.querySelectorAll('[data-aod]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.aod === state.aodMode);
+      btn.disabled = !supported;
+    });
+
+    const quick = document.getElementById('btnWakeQuick');
+    if (quick) {
+      quick.classList.toggle('active', state.aodMode === 'on' || (state.aodMode === 'auto' && timer.running));
+      quick.textContent = state.aodMode === 'on' ? '☀' : (state.aodMode === 'auto' ? '◐' : '☾');
+      quick.title = !supported ? 'Wake Lock nepodporovaný' : `Displej: ${state.aodMode.toUpperCase()} (klikni pre zmenu)`;
+    }
+
+    const statusMsg = !supported
+      ? 'Tento prehliadač nepodporuje Screen Wake Lock API.'
+      : (state.aodMode === 'on'
+        ? (wakeLock ? 'Aktívne: displej zostáva zapnutý.' : 'Zapnuté: aktivuje sa po návrate do appky.')
+        : (state.aodMode === 'auto'
+          ? (timer.running && wakeLock ? 'Auto aktívne: pauza beží, displej svieti.' : 'Auto: displej svieti iba počas pauzy.')
+          : 'Vypnuté: bežné zhasínanie telefónu.'));
+    ['dAodStatus', 'mAodStatus'].forEach((id) => { const el = document.getElementById(id); if (el) el.textContent = statusMsg; });
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      syncWakeLock();
+      if (timer.running) tickTimer();
+    }
+  });
+
+  /* ==========================
+     TIMER (Date.now() PRESNÝ)
+     ========================== */
+  function formatClock(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  function renderTimerUI() {
+    const clock = formatClock(timer.remainingSec);
+    const isWarn = timer.running && timer.remainingSec > 0 && timer.remainingSec <= 10;
+    const stName = timer.done ? 'done' : (isWarn ? 'warning' : (timer.running ? 'running' : (timer.hasStarted ? 'paused' : 'idle')));
+    const pct = timer.done ? 100 : (timer.totalSec > 0 ? Math.min(100, Math.max(0, ((timer.totalSec - timer.remainingSec) / timer.totalSec) * 100)) : 0);
+
+    const dCard = document.getElementById('desktopTimerCard');
+    const mDock = document.getElementById('mobileDock');
+    if (dCard) dCard.dataset.state = stName;
+    if (mDock) mDock.dataset.state = stName;
+
+    document.getElementById('dTimerDisplay').textContent = clock;
+    document.getElementById('mTimerDisplay').textContent = clock;
+    document.getElementById('dTimerFill').style.width = `${pct}%`;
+    document.getElementById('mTimerFill').style.width = `${pct}%`;
+
+    let ctxLong = `Pripravený · ${timer.contextLabel}`;
+    let ctxShort = 'PAUZA';
+    if (timer.done) { ctxLong = `Koniec pauzy (${timer.contextLabel})`; ctxShort = 'KONIEC!'; }
+    else if (isWarn) { ctxLong = `Posledných 10 s: ${timer.contextLabel}`; ctxShort = 'POZOR 10s'; }
+    else if (timer.running) { ctxLong = `Prebieha: ${timer.contextLabel}`; ctxShort = timer.contextLabel; }
+    else if (timer.hasStarted) { ctxLong = `Pozastavené: ${timer.contextLabel}`; ctxShort = 'STOP'; }
+    document.getElementById('dTimerCtx').textContent = ctxLong;
+    document.getElementById('mTimerCtx').textContent = ctxShort;
+
+    const mBtn = document.getElementById('mTimerToggle');
+    const dBtn = document.getElementById('dTimerToggle');
+    if (timer.running) { mBtn.textContent = 'Pauza'; dBtn.textContent = '⏸ Pauza'; }
+    else if (timer.done) { mBtn.textContent = 'Znova'; dBtn.textContent = '↺ Znova'; }
+    else { mBtn.textContent = 'Štart'; dBtn.textContent = '▶ Štart pauzy'; }
+  }
+
+  function finishTimer() {
+    timer.remainingSec = 0;
+    timer.endTime = null;
+    timer.running = false;
+    timer.done = true;
+    if (timer.intervalId) { clearInterval(timer.intervalId); timer.intervalId = null; }
+    syncWakeLock();
+    playFinishBeep();
+    renderTimerUI();
+    showToast(`⏱ Koniec pauzy (${timer.contextLabel})`);
+  }
+
+  function tickTimer() {
+    if (!timer.running || !timer.endTime) return;
+    const msLeft = timer.endTime - Date.now();
+    const secLeft = Math.max(0, Math.ceil(msLeft / 1000));
+    timer.remainingSec = secLeft;
+    if (secLeft <= 10 && secLeft > 0 && timer.totalSec > 10 && !timer.warned10) {
+      timer.warned10 = true;
+      playWarningBeep();
+    }
+    if (msLeft <= 0) { finishTimer(); return; }
+    renderTimerUI();
+  }
+
+  function startRestTimer(sec, label) {
+    unlockAudio();
+    if (timer.intervalId) { clearInterval(timer.intervalId); timer.intervalId = null; }
+    const dur = Math.max(1, Math.round(sec));
+    timer.totalSec = dur;
+    timer.remainingSec = dur;
+    timer.endTime = Date.now() + dur * 1000;
+    timer.warned10 = dur <= 10;
+    timer.hasStarted = true;
+    timer.running = true;
+    timer.done = false;
+    timer.contextLabel = label || 'Pauza';
+    syncWakeLock();
+    renderTimerUI();
+    timer.intervalId = setInterval(tickTimer, 250);
+  }
+
+  function toggleTimerPause() {
+    unlockAudio();
+    if (timer.done) { startRestTimer(timer.totalSec, timer.contextLabel); return; }
+    if (timer.running) {
+      tickTimer();
+      timer.running = false;
+      timer.endTime = null;
+      if (timer.intervalId) { clearInterval(timer.intervalId); timer.intervalId = null; }
+      syncWakeLock();
+    } else {
+      if (timer.remainingSec <= 0) timer.remainingSec = timer.totalSec || 90;
+      timer.hasStarted = true;
+      timer.running = true;
+      timer.endTime = Date.now() + timer.remainingSec * 1000;
+      if (timer.remainingSec > 10) timer.warned10 = false;
+      syncWakeLock();
+      if (timer.intervalId) clearInterval(timer.intervalId);
+      timer.intervalId = setInterval(tickTimer, 250);
+    }
+    renderTimerUI();
+  }
+
+  function addTimerSeconds(delta) {
+    unlockAudio();
+    if (timer.running && timer.endTime) {
+      const nextMs = (timer.endTime - Date.now()) + delta * 1000;
+      if (nextMs <= 0) { finishTimer(); return; }
+      timer.endTime = Date.now() + nextMs;
+      timer.remainingSec = Math.ceil(nextMs / 1000);
+      timer.totalSec = Math.max(timer.remainingSec, timer.totalSec + delta);
+      if (timer.remainingSec > 10) timer.warned10 = false;
+    } else {
+      const next = Math.max(0, timer.remainingSec + delta);
+      timer.remainingSec = next;
+      timer.totalSec = Math.max(next, timer.totalSec + delta);
+      if (next > 0) timer.done = false;
+      if (next > 10) timer.warned10 = false;
+    }
+    renderTimerUI();
+  }
+
+  function resetTimer() {
+    if (timer.intervalId) { clearInterval(timer.intervalId); timer.intervalId = null; }
+    timer.hasStarted = false;
+    timer.running = false;
+    timer.done = false;
+    timer.endTime = null;
+    timer.warned10 = false;
+    timer.totalSec = 90;
+    timer.remainingSec = 90;
+    timer.contextLabel = 'Pripravený';
+    syncWakeLock();
+    renderTimerUI();
+  }
+
+  /* ==========================
+     WARMUP / STATS / HELPERS
+     ========================== */
+  function calcWarmupWeight(est, pct) {
+    const w = parseFloatLoose(est);
+    if (isNaN(w) || w <= 0) return '—';
+    const raw = w * pct;
+    if (state.roundingMode === 'plates') return formatNumSk(Math.round(raw / 2.5) * 2.5);
+    return formatNumSk(Math.round(raw * 10) / 10);
+  }
+
+  function getWarmupSpec(ex) {
+    if (ex.warmupType === 'full') {
+      return [
+        { code: 'W1', pct: 0.50, reps: 10, rest: 45 },
+        { code: 'W2', pct: 0.70, reps: 5, rest: 60 },
+        { code: 'W3', pct: 0.85, reps: 2, rest: 75 },
+        { code: 'W4', pct: 0.95, reps: 1, rest: 120 }
+      ];
+    }
+    if (ex.warmupType === 'accl1') return [{ code: 'W1', pct: 0.50, reps: 5, rest: 45 }];
+    if (ex.warmupType === 'accl2') return [
+      { code: 'W1', pct: 0.50, reps: 8, rest: 45 },
+      { code: 'W2', pct: 0.70, reps: 4, rest: 60 }
+    ];
+    return [];
+  }
+
+  function computeExStats(ex) {
+    const log = state.logs[ex.id];
+    let maxW = 0, vol = 0, filled = 0;
+    for (let i = 0; i < 4; i++) {
+      const s = log.sets[i];
+      const w = parseFloatLoose(s.w);
+      const r = parseFloatLoose(s.r);
+      const hasW = !isNaN(w) && w >= 0 && String(s.w).trim() !== '';
+      const hasR = !isNaN(r) && r > 0 && String(s.r).trim() !== '';
+      if (ex.isBodyweight) {
+        if (hasR) filled++;
+      } else if (hasW && hasR) {
+        filled++;
+        if (w > maxW) maxW = w;
+        vol += w * r;
+      }
+    }
+    return { maxW, vol: Math.round(vol), filledSets: filled };
+  }
+
+  function serializeMachineSettings(ex) {
+    const obj = state.machineSettings[ex.id] || {};
+    return ex.settingsFields
+      .map((f) => {
+        const val = String(obj[f.key] ?? '').trim();
+        return val ? `${f.key}:${val}` : '';
+      })
+      .filter(Boolean)
+      .join('; ');
+  }
+
+  function parseMachineIntoFields(ex, rawStr) {
+    const s = String(rawStr || '').trim();
+    if (!s) return;
+    if (!state.machineSettings[ex.id]) state.machineSettings[ex.id] = {};
+    const aliases = {
+      seat: 'seat', sedadlo: 'seat',
+      stop: 'stop', doraz: 'stop',
+      pad: 'pad', 'zarážka': 'pad', zarazka: 'pad',
+      pivot: 'pivot', 'čap': 'pivot', cap: 'pivot',
+      thigh: 'thigh', stehno: 'thigh',
+      grip: 'grip', 'úchop': 'grip', uchop: 'grip',
+      chest: 'chest', opierka: 'chest',
+      pulley: 'pulley', kladka: 'pulley',
+      angle: 'angle', sklon: 'angle',
+      pin: 'pin', dierka: 'pin',
+      shin: 'shin', valec: 'shin',
+      arms: 'arms', 'ramená': 'arms', ramena: 'arms',
+      back: 'back', belt: 'belt', setup: 'setup'
+    };
+    const parts = s.split(';').map((x) => x.trim()).filter(Boolean);
+    let matchedAny = false;
+    parts.forEach((p) => {
+      const m = p.match(/^([^:]+):(.*)$/);
+      if (m) {
+        const kRaw = m[1].trim().toLowerCase();
+        const val = m[2].trim();
+        const mapped = aliases[kRaw] || kRaw;
+        if (ex.settingsFields.some((f) => f.key === mapped)) {
+          state.machineSettings[ex.id][mapped] = val;
+          matchedAny = true;
+        }
+      }
+    });
+    if (!matchedAny && ex.settingsFields[0]) {
+      state.machineSettings[ex.id][ex.settingsFields[0].key] = s;
+    }
+  }
+
+  function parseNoteAndRpe(rawNote) {
+    const s = String(rawNote || '').trim();
+    if (!s) return { rpe: '', noteText: '' };
+    const m = s.match(/RPE\s*(\d+(?:[.,]\d+)?)/i);
+    let rpe = '';
+    if (m) {
+      const n = parseFloat(m[1].replace(',', '.'));
+      const allowed = [6.5, 7.0, 7.5, 8.0, 8.5];
+      if (!isNaN(n)) {
+        const best = n >= 8.5 ? '8.5' : allowed.reduce((a, b) => Math.abs(b - n) < Math.abs(a - n) ? b : a).toFixed(1);
+        rpe = best;
+      }
+    }
+    return { rpe, noteText: s };
+  }
+
+  function composeSheetNote(log) {
+    const note = String(log.noteText || '').trim();
+    const rpe = String(log.rpe || '').trim();
+    if (!rpe && !note) return '';
+    if (!rpe) return note;
+    if (!note) return `RPE ${rpe}`;
+    if (/RPE\s*\d+(?:[.,]\d+)?/i.test(note)) {
+      return note.replace(/RPE\s*\d+(?:[.,]\d+)?/i, `RPE ${rpe}`);
+    }
+    return `RPE ${rpe} (${note})`;
+  }
+
+  function normName(s) {
+    return String(s || '')
+      .toLowerCase()
+      .replace(/\[.*?\]/g, '')
+      .replace(/^\d+[a-z]?\.\s*/i, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  /* ==========================
+     RENDERING
+     ========================== */
+  let savedTimers = {};
+
+  function renderSyncBtn() {
+    const btn = document.getElementById('btnSync');
+    const lbl = document.getElementById('syncLabel');
+    const meta = curSessionMeta();
+    const isDirty = !!state.dirtySessionKeys[sessionKey(meta)];
+    btn.classList.remove('dirty', 'synced');
+    if (isDirty) { btn.classList.add('dirty'); lbl.textContent = 'Uložiť'; }
+    else if (state.apiUrl) { btn.classList.add('synced'); lbl.textContent = 'Synced'; }
+    else { lbl.textContent = 'Sync'; }
+  }
+
+  function renderChrome() {
+    const plan = WORKOUT_PLAN[state.activeDay];
+    const meta = curSessionMeta();
+    const isStd = state.intensityMode === 'standard';
+    const isAll = state.stepViewMode === 'all';
+    const isStepMobile = !isAll;
+
+    document.body.classList.toggle('dark', !!state.dark);
+    document.body.classList.toggle('mode-step', isStepMobile);
+
+    // Header & tabs
+    document.getElementById('hdrTypeBadge').textContent = state.activeDay;
+    document.getElementById('hdrDayLabel').textContent = `Full Body ${state.activeDay}`;
+    document.getElementById('hdrRpeCap').textContent = isStd ? '7.5' : '7.0';
+    document.getElementById('warmupRpeCap').textContent = isStd ? 'RPE 7.0–7.5' : 'RPE 6.5–7.0 (Deload)';
+    document.getElementById('dayHeading').textContent = plan.heading;
+    document.getElementById('daySubheading').textContent = plan.subheading;
+    document.getElementById('desktopDateMeta').textContent = `${formatSkDate(meta.date)} · ${isStd ? 'Štandard' : 'Deload'}`;
+
+    ['A', 'B', 'C'].forEach((d) => {
+      document.getElementById(`dtab-${d}`)?.classList.toggle('active', d === state.activeDay);
+      document.getElementById(`mDayTab-${d}`)?.classList.toggle('active', d === state.activeDay);
+    });
+
+    // Date pill
+    document.getElementById('dateDisplay').textContent = formatSkDate(meta.date);
+    document.getElementById('dateInput').value = meta.date || '';
+    const isShifted = Boolean(meta.originalDate && meta.date && meta.date !== meta.originalDate);
+    document.getElementById('datePill').classList.toggle('shifted', isShifted);
+    document.getElementById('shiftedMark').classList.toggle('hidden', !isShifted);
+
+    // Mode buttons
+    document.getElementById('dModeStd')?.classList.toggle('active', isStd);
+    document.getElementById('dModeDeload')?.classList.toggle('active', !isStd);
+    document.getElementById('mModeStd')?.classList.toggle('active', isStd);
+    document.getElementById('mModeDeload')?.classList.toggle('active', !isStd);
+    document.getElementById('deloadBadge').classList.toggle('hidden', isStd);
+
+    const isExact = state.roundingMode === 'exact';
+    document.getElementById('dRoundExact')?.classList.toggle('active', isExact);
+    document.getElementById('dRoundPlates')?.classList.toggle('active', !isExact);
+    document.getElementById('mRoundExact')?.classList.toggle('active', isExact);
+    document.getElementById('mRoundPlates')?.classList.toggle('active', !isExact);
+
+    renderSyncBtn();
+    renderAudioAndAodUI();
+  }
+
+  function renderStepNav() {
+    const plan = WORKOUT_PLAN[state.activeDay];
+    const exCount = plan.exercises.length;
+    const maxStep = exCount + 1;
+    const total = exCount + 2;
+    state.currentStep = Math.max(0, Math.min(maxStep, Number(state.currentStep) || 0));
+    const s = state.currentStep;
+    const isAll = state.stepViewMode === 'all';
+
+    document.getElementById('stepCounter').textContent = isAll ? `VŠETKO (${total})` : `${s + 1} / ${total}`;
+    let t = 'Warm-Up & McGill';
+    if (s >= 1 && s <= exCount) t = `#${plan.exercises[s - 1].num} ${plan.exercises[s - 1].name}`;
+    else if (s === maxStep) t = 'Report dňa';
+    document.getElementById('stepTitle').textContent = isAll ? plan.heading : t;
+    document.getElementById('btnToggleView').textContent = isAll ? 'Po krokoch' : 'Všetko';
+    document.getElementById('stepProgressFill').style.width = isAll ? '100%' : `${Math.round(((s + 1) / total) * 100)}%`;
+
+    const p = state.prep[state.activeDay] || { cardio: false, mcgill: false };
+    document.getElementById('prepCardio').checked = !!p.cardio;
+    document.getElementById('prepMcgill').checked = !!p.mcgill;
+    const pDone = (p.cardio ? 1 : 0) + (p.mcgill ? 1 : 0);
+    document.getElementById('mcgillProgressText').textContent = `${pDone}/2`;
+
+    const pillsRow = document.getElementById('stepPillsRow');
+    pillsRow.innerHTML = '';
+    for (let i = 0; i < total; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'step-pill';
+      let isDone = false;
+      if (i === 0) { b.textContent = 'Warm-Up'; isDone = pDone === 2; }
+      else if (i === maxStep) { b.textContent = 'Report'; }
+      else {
+        const ex = plan.exercises[i - 1];
+        b.textContent = ex.num;
+        isDone = computeExStats(ex).filledSets >= ex.targetSets;
+      }
+      if (isDone) b.classList.add('done');
+      if (!isAll && i === s) b.classList.add('active');
+      b.addEventListener('click', () => goToStep(i));
+      pillsRow.appendChild(b);
+    }
+
+    document.getElementById('stepWarmupCard').classList.toggle('hidden', !isAll && s !== 0);
+    document.getElementById('stepReportCard').classList.toggle('hidden', !isAll && s !== maxStep);
+    document.getElementById('btnWarmupNext').textContent = `Ďalej: #${plan.exercises[0].num} ${plan.exercises[0].name} →`;
+
+    document.getElementById('mBtnPrev').disabled = isAll || s === 0;
+    document.getElementById('mBtnNext').disabled = isAll || s === maxStep;
+  }
+
+  function buildHistoryHtml(ex, stats) {
+    const rec = state.exerciseRecords && state.exerciseRecords[ex.id];
+    if (!rec || (typeof rec.lastWeight !== 'number' && (!Array.isArray(rec.lastReps) || !rec.lastReps.length))) {
+      return `<span class="hist-chip">História: bez záznamu</span>`;
+    }
+    const repsTxt = Array.isArray(rec.lastReps) && rec.lastReps.length ? rec.lastReps.join(', ') : '—';
+    const rpeTxt = rec.lastRpe ? ` · RPE ${escapeHtml(rec.lastRpe)}` : '';
+    const prW = typeof rec.prWeight === 'number' ? rec.prWeight : 0;
+    const prR = rec.prReps ?? 0;
+    const isNew = stats.maxW > prW && prW > 0;
+    return `
+      <span class="hist-chip tabular">Minule: <strong>${formatNumSk(rec.lastWeight)} kg</strong> (${escapeHtml(repsTxt)})${rpeTxt}</span>
+      <span class="hist-chip pr tabular">PR: ${formatNumSk(prW)} kg × ${escapeHtml(prR)}</span>
+      ${isNew ? `<span class="badge-new-pr">NOVÝ PR!</span>` : ''}
+    `;
+  }
+
+  function getVisibleSetCount(ex) {
+    const log = state.logs[ex.id];
+    let maxFilled = 0;
+    for (let i = 0; i < 4; i++) {
+      if (String(log.sets[i].w).trim() !== '' || String(log.sets[i].r).trim() !== '') maxFilled = i + 1;
+    }
+    if (state.showOptionalSets[ex.id] || state.stepViewMode === 'all') return 4;
+    return Math.max(ex.targetSets, maxFilled);
+  }
+
+  function renderExercises() {
+    const list = document.getElementById('exerciseList');
+    const plan = WORKOUT_PLAN[state.activeDay];
+    const isStep = state.stepViewMode !== 'all';
+    list.innerHTML = '';
+
+    plan.exercises.forEach((ex, idx) => {
+      const exStep = idx + 1;
+      if (isStep && exStep !== state.currentStep) return;
+      ensureExerciseData(ex);
+      const log = state.logs[ex.id];
+      const stats = computeExStats(ex);
+      const wuSpec = getWarmupSpec(ex);
+      const visSets = getVisibleSetCount(ex);
+      const stepW = WEIGHT_STEPS[state.weightStepIdx];
+
+      const card = document.createElement('article');
+      card.className = 'card step-fill';
+      card.id = `card-${ex.id}`;
+
+      const wuButtonsHtml = wuSpec.map((w) => {
+        const done = !!(log.warmupDone && log.warmupDone[w.code]);
+        const wt = calcWarmupWeight(log.estWeight, w.pct);
+        return `
+          <button type="button" class="wu-btn ${done ? 'done' : ''}" data-wu="${w.code}" data-rest="${w.rest}">
+            <span class="wu-btn-top"><span>${w.code} ${Math.round(w.pct * 100)}%</span><span>${done ? '✓' : w.rest + 's'}</span></span>
+            <span class="wu-btn-val tabular">${wt} × ${w.reps}</span>
+          </button>
+        `;
+      }).join('');
+
+      const mFieldsHtml = ex.settingsFields.map((f) => {
+        const val = state.machineSettings[ex.id][f.key] ?? '';
+        return `
+          <div class="m-field">
+            <label for="ms-${ex.id}-${f.key}">${escapeHtml(f.label)}</label>
+            <input type="text" id="ms-${ex.id}-${f.key}" data-mkey="${f.key}" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.placeholder || '')}" />
+          </div>
+        `;
+      }).join('');
+
+      let setsHtml = '';
+      for (let i = 0; i < visSets; i++) {
+        const sObj = log.sets[i];
+        const isOpt = i >= ex.targetSets;
+        const isFilled = ex.isBodyweight
+          ? String(sObj.r).trim() !== ''
+          : (String(sObj.w).trim() !== '' && String(sObj.r).trim() !== '');
+        setsHtml += `
+          <div class="set-row ${isOpt ? 'opt' : ''} ${isFilled ? 'filled' : ''}" id="setrow-${ex.id}-${i}">
+            <div class="set-lbl">
+              <strong class="tabular">S${i + 1}</strong>
+              ${isOpt ? '<small>opt</small>' : (ex.restSec === 0 ? '<small>SS</small>' : '')}
+            </div>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-wdelta="-${stepW}" data-si="${i}" aria-label="Váha mínus">−</button>
+              <input type="number" step="0.5" min="0" inputmode="decimal" class="step-inp tabular" data-set-w="${i}" value="${escapeHtml(sObj.w)}" placeholder="${ex.isBodyweight ? 'BW' : (log.estWeight || '0')}" />
+              <button type="button" class="step-btn" data-wdelta="${stepW}" data-si="${i}" aria-label="Váha plus">+</button>
+            </div>
+            <div class="stepper reps">
+              <button type="button" class="step-btn" data-rdelta="-1" data-si="${i}" aria-label="Opakovania mínus 1">−1</button>
+              <input type="number" step="1" min="0" inputmode="numeric" class="step-inp tabular" data-set-r="${i}" value="${escapeHtml(sObj.r)}" placeholder="${ex.isBodyweight ? 's/op' : '0'}" />
+              <button type="button" class="step-btn" data-rdelta="1" data-si="${i}" aria-label="Opakovania plus 1">+1</button>
+            </div>
+            ${ex.restSec > 0
+              ? `<button type="button" class="set-rest-btn tabular" data-rest-set="${i}" title="Spustiť pauzu ${ex.restSec} s"><span>⏱</span><span>${ex.restSec}</span></button>`
+              : `<button type="button" class="set-rest-btn super" data-super-next="1" title="Superséria — ďalší cvik">→</button>`}
+          </div>
+        `;
+      }
+
+      const rpeVal = String(log.rpe || '');
+      const rpeClass = parseFloat(rpeVal) >= 8.5 ? 'rpe-high' : (parseFloat(rpeVal) >= 8.0 ? 'rpe-warn' : '');
+      const roundBadge = state.roundingMode === 'plates' ? '2,5 kg' : '0,1 kg';
+
+      card.innerHTML = `
+        <div class="ex-head">
+          <div class="ex-head-left">
+            <span class="ex-num tabular">${escapeHtml(ex.num)}</span>
+            <div class="ex-title-wrap">
+              <h3 class="ex-title">${escapeHtml(ex.name)}</h3>
+              <div class="ex-badges">
+                <span class="badge-spine">${escapeHtml(ex.warmupLabel)}</span>
+                <span class="badge-primary tabular">Cieľ: ${escapeHtml(ex.target)}</span>
+                <span class="badge-neutral tabular">${escapeHtml(ex.restLabel)}</span>
+              </div>
+            </div>
+          </div>
+          <span class="ex-done-pill tabular ${stats.filledSets >= ex.targetSets ? 'complete' : ''}" id="exdone-${ex.id}">${stats.filledSets}/${ex.targetSets}</span>
+        </div>
+
+        <div class="history-bar" id="hist-${ex.id}">${buildHistoryHtml(ex, stats)}</div>
+
+        <div class="machine-panel">
+          <div class="machine-top">
+            <span>Nastavenie stroja</span>
+            <span class="saved-badge" id="saved-${ex.id}">Uložené ✓</span>
+          </div>
+          <div class="machine-grid">${mFieldsHtml}</div>
+        </div>
+
+        ${!ex.isBodyweight ? `
+        <div class="warmup-panel">
+          <div class="warmup-top">
+            <div class="est-group">
+              <span class="est-label">Odhad:</span>
+              <button type="button" class="est-step tabular" data-est-delta="-2.5">−2,5</button>
+              <input type="number" step="0.5" min="0" inputmode="decimal" class="est-input tabular" id="est-${ex.id}" value="${escapeHtml(log.estWeight)}" />
+              <button type="button" class="est-step tabular" data-est-delta="2.5">+2,5</button>
+            </div>
+            <span class="wu-round-note">${wuSpec.length ? `W: ${roundBadge}` : 'Priamo'}</span>
+          </div>
+          ${wuSpec.length ? `<div class="wu-grid ${wuSpec.length === 1 ? 'cols-1' : (wuSpec.length === 2 ? 'cols-2' : '')}" id="wgrid-${ex.id}">${wuButtonsHtml}</div>` : ''}
+        </div>` : ''}
+
+        <div class="sets-section">
+          <div class="sets-head-row">
+            <span class="sets-head-lbl">Série S1–S${visSets}</span>
+            <div class="quick-actions">
+              ${!ex.isBodyweight ? `<button type="button" class="mini-btn accent" data-prefill="1" id="prefill-${ex.id}">Odhad→S1–S${ex.targetSets}</button>` : ''}
+              <button type="button" class="mini-btn" data-fill-reps="1">Cieľ op.</button>
+              <button type="button" class="mini-btn tabular" data-cycle-step="1">±${stepW} kg</button>
+              ${visSets < 4 ? `<button type="button" class="mini-btn" data-add-s4="1">+ S${visSets + 1} (opt)</button>` : ''}
+            </div>
+          </div>
+          <div class="sets-cols-hdr">
+            <span>Sér</span>
+            <span>${ex.isBodyweight ? 'Záťaž' : 'Váha (kg)'}</span>
+            <span>${ex.isBodyweight ? 'Op./sek.' : 'Opakovania'}</span>
+            <span>${ex.restSec > 0 ? 'Pauza' : 'SS'}</span>
+          </div>
+          <div class="sets-list">${setsHtml}</div>
+        </div>
+
+        <div class="ex-footer">
+          <div class="ex-metrics">
+            <div>
+              <div class="metric-lbl">Max váha</div>
+              <div class="metric-val tabular" id="exmax-${ex.id}">${ex.isBodyweight ? 'Vlastná' : formatNumSk(stats.maxW) + ' kg'}</div>
+            </div>
+            <div>
+              <div class="metric-lbl">Objem</div>
+              <div class="metric-val tabular" id="exvol-${ex.id}">${formatIntSk(stats.vol)} kg</div>
+            </div>
+          </div>
+          <div class="rpe-wrap">
+            <select class="rpe-select ${rpeClass}" id="rpe-${ex.id}" aria-label="RPE pre ${escapeHtml(ex.name)}">
+              <option value="" ${rpeVal === '' ? 'selected' : ''}>RPE: —</option>
+              <option value="6.5" ${rpeVal === '6.5' ? 'selected' : ''}>RPE 6.5 (Deload)</option>
+              <option value="7.0" ${rpeVal === '7.0' ? 'selected' : ''}>RPE 7.0 (Ideál)</option>
+              <option value="7.5" ${rpeVal === '7.5' ? 'selected' : ''}>RPE 7.5 (Strop OK)</option>
+              <option value="8.0" ${rpeVal === '8.0' ? 'selected' : ''}>RPE 8.0 (Hrana)</option>
+              <option value="8.5" ${rpeVal === '8.5' ? 'selected' : ''}>RPE 8.5+ (Nad limit)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ex-note-row">
+          <span>Pozn.</span>
+          <input type="text" data-note="1" value="${escapeHtml(log.noteText)}" placeholder="Vlastná poznámka do stĺpca AB..." />
+        </div>
+
+        <div class="tech-note"><strong>Technika &amp; driek:</strong> ${escapeHtml(ex.note)}</div>
+
+        ${isStep ? `
+        <div class="step-footer-nav ex-nav-mobile-hide">
+          <button type="button" class="btn" data-nav="${exStep - 1}">← Späť</button>
+          <button type="button" class="btn primary" data-nav="${exStep + 1}">${idx + 1 < plan.exercises.length ? `Ďalej: #${escapeHtml(plan.exercises[idx + 1].num)} ${escapeHtml(plan.exercises[idx + 1].name)} →` : 'Ďalej: Report dňa →'}</button>
+        </div>` : ''}
+      `;
+
+      // Wire card events
+      card.querySelectorAll('[data-mkey]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          state.machineSettings[ex.id][inp.dataset.mkey] = inp.value;
+          markDirty();
+          const sv = document.getElementById(`saved-${ex.id}`);
+          if (sv) {
+            sv.classList.add('is-visible');
+            clearTimeout(savedTimers[ex.id]);
+            savedTimers[ex.id] = setTimeout(() => sv.classList.remove('is-visible'), 1300);
+          }
+        });
+      });
+
+      const estInp = document.getElementById(`est-${ex.id}`);
+      if (estInp) {
+        estInp.addEventListener('input', () => {
+          log.estWeight = estInp.value;
+          markDirty();
+          refreshWarmupButtons(ex);
+        });
+      }
+      card.querySelectorAll('[data-est-delta]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const cur = parseFloatLoose(log.estWeight) || 0;
+          const next = Math.max(0, Math.round((cur + Number(b.dataset.estDelta)) * 10) / 10);
+          log.estWeight = next;
+          if (estInp) estInp.value = next;
+          markDirty();
+          refreshWarmupButtons(ex);
+        });
+      });
+
+      card.querySelectorAll('[data-wu]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const code = b.dataset.wu;
+          const rest = Number(b.dataset.rest);
+          const next = !log.warmupDone[code];
+          log.warmupDone[code] = next;
+          saveState();
+          refreshWarmupButtons(ex);
+          if (next && rest > 0) startRestTimer(rest, `${code} · ${ex.name}`);
+        });
+      });
+
+      card.querySelectorAll('[data-wdelta]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const si = Number(b.dataset.si);
+          const delta = Number(b.dataset.wdelta);
+          const cur = parseFloatLoose(log.sets[si].w);
+          const base = isNaN(cur) ? (parseFloatLoose(log.estWeight) || 0) : cur;
+          const next = Math.max(0, Math.round((base + delta) * 100) / 100);
+          log.sets[si].w = String(next);
+          markDirty();
+          const inp = card.querySelector(`[data-set-w="${si}"]`);
+          if (inp) inp.value = String(next);
+          updateExerciseLive(ex);
+        });
+      });
+
+      card.querySelectorAll('[data-rdelta]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const si = Number(b.dataset.si);
+          const delta = Number(b.dataset.rdelta);
+          const cur = parseFloatLoose(log.sets[si].r);
+          const base = isNaN(cur) ? 0 : Math.round(cur);
+          const next = Math.max(0, base + delta);
+          log.sets[si].r = String(next);
+          markDirty();
+          const inp = card.querySelector(`[data-set-r="${si}"]`);
+          if (inp) inp.value = String(next);
+          updateExerciseLive(ex);
+        });
+      });
+
+      card.querySelectorAll('[data-set-w]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          log.sets[Number(inp.dataset.setW)].w = inp.value;
+          markDirty();
+          updateExerciseLive(ex);
+        });
+      });
+      card.querySelectorAll('[data-set-r]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          log.sets[Number(inp.dataset.setR)].r = inp.value;
+          markDirty();
+          updateExerciseLive(ex);
+        });
+      });
+
+      card.querySelectorAll('[data-rest-set]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const si = Number(b.dataset.restSet);
+          startRestTimer(ex.restSec, `S${si + 1} · ${ex.name}`);
+        });
+      });
+      card.querySelectorAll('[data-super-next]').forEach((b) => {
+        b.addEventListener('click', () => {
+          if (exStep < plan.exercises.length) {
+            goToStep(exStep + 1);
+            showToast(`Superséria → #${plan.exercises[idx + 1].num}`);
+          }
+        });
+      });
+
+      const prefillBtn = card.querySelector('[data-prefill]');
+      if (prefillBtn) {
+        prefillBtn.addEventListener('click', () => {
+          const est = String(log.estWeight ?? '').trim().replace(',', '.');
+          if (!est) { showToast('Najprv zadaj odhad váhy'); return; }
+          let hasEmpty = false;
+          for (let i = 0; i < ex.targetSets; i++) if (String(log.sets[i].w).trim() === '') hasEmpty = true;
+          for (let i = 0; i < ex.targetSets; i++) {
+            if (!hasEmpty || String(log.sets[i].w).trim() === '') {
+              log.sets[i].w = est;
+              const inp = card.querySelector(`[data-set-w="${i}"]`);
+              if (inp) inp.value = est;
+            }
+          }
+          markDirty();
+          updateExerciseLive(ex);
+          showToast(`Predvyplnené ${est} kg (S1–S${ex.targetSets})`);
+        });
+      }
+
+      card.querySelector('[data-fill-reps]')?.addEventListener('click', () => {
+        for (let i = 0; i < ex.targetSets; i++) {
+          log.sets[i].r = String(ex.targetReps);
+          const inp = card.querySelector(`[data-set-r="${i}"]`);
+          if (inp) inp.value = String(ex.targetReps);
+        }
+        markDirty();
+        updateExerciseLive(ex);
+        showToast(`Nastavených ${ex.targetReps} op. (S1–S${ex.targetSets})`);
+      });
+
+      card.querySelector('[data-cycle-step]')?.addEventListener('click', () => {
+        state.weightStepIdx = (state.weightStepIdx + 1) % WEIGHT_STEPS.length;
+        saveState();
+        renderExercises();
+      });
+
+      card.querySelector('[data-add-s4]')?.addEventListener('click', () => {
+        state.showOptionalSets[ex.id] = true;
+        saveState();
+        renderExercises();
+      });
+
+      const rpeSel = document.getElementById(`rpe-${ex.id}`);
+      rpeSel?.addEventListener('change', () => {
+        log.rpe = rpeSel.value;
+        rpeSel.classList.remove('rpe-warn', 'rpe-high');
+        if (parseFloat(log.rpe) >= 8.5) rpeSel.classList.add('rpe-high');
+        else if (parseFloat(log.rpe) >= 8.0) rpeSel.classList.add('rpe-warn');
+        markDirty();
+        renderSummaryAndReport();
+      });
+
+      card.querySelector('[data-note]')?.addEventListener('input', (e) => {
+        log.noteText = e.target.value;
+        markDirty();
+      });
+
+      card.querySelectorAll('[data-nav]').forEach((b) => {
+        b.addEventListener('click', () => goToStep(Number(b.dataset.nav)));
+      });
+
+      list.appendChild(card);
+    });
+  }
+
+  function refreshWarmupButtons(ex) {
+    const grid = document.getElementById(`wgrid-${ex.id}`);
+    if (!grid) return;
+    const log = state.logs[ex.id];
+    const spec = getWarmupSpec(ex);
+    spec.forEach((w) => {
+      const btn = grid.querySelector(`[data-wu="${w.code}"]`);
+      if (!btn) return;
+      const done = !!(log.warmupDone && log.warmupDone[w.code]);
+      btn.classList.toggle('done', done);
+      btn.innerHTML = `
+        <span class="wu-btn-top"><span>${w.code} ${Math.round(w.pct * 100)}%</span><span>${done ? '✓' : w.rest + 's'}</span></span>
+        <span class="wu-btn-val tabular">${calcWarmupWeight(log.estWeight, w.pct)} × ${w.reps}</span>
+      `;
+    });
+  }
+
+  function updateExerciseLive(ex) {
+    const log = state.logs[ex.id];
+    const st = computeExStats(ex);
+    const maxEl = document.getElementById(`exmax-${ex.id}`);
+    const volEl = document.getElementById(`exvol-${ex.id}`);
+    const doneEl = document.getElementById(`exdone-${ex.id}`);
+    const histEl = document.getElementById(`hist-${ex.id}`);
+    if (maxEl) maxEl.textContent = ex.isBodyweight ? 'Vlastná' : `${formatNumSk(st.maxW)} kg`;
+    if (volEl) volEl.textContent = `${formatIntSk(st.vol)} kg`;
+    if (doneEl) {
+      doneEl.textContent = `${st.filledSets}/${ex.targetSets}`;
+      doneEl.classList.toggle('complete', st.filledSets >= ex.targetSets);
+    }
+    if (histEl) histEl.innerHTML = buildHistoryHtml(ex, st);
+
+    for (let i = 0; i < 4; i++) {
+      const row = document.getElementById(`setrow-${ex.id}-${i}`);
+      if (!row) continue;
+      const filled = ex.isBodyweight
+        ? String(log.sets[i].r).trim() !== ''
+        : (String(log.sets[i].w).trim() !== '' && String(log.sets[i].r).trim() !== '');
+      row.classList.toggle('filled', filled);
+    }
+    renderSummaryAndReport();
+  }
+
+  function renderSummaryAndReport() {
+    const plan = WORKOUT_PLAN[state.activeDay];
+    const meta = curSessionMeta();
+    let totalVol = 0, totalSets = 0, doneEx = 0, maxDayW = 0, maxDayEx = '', maxRpe = 0;
+    const modeLabel = state.intensityMode === 'reentry' ? 'Deload' : 'Štandard';
+    const lines = [
+      `${plan.heading} (${modeLabel}) — ${formatSkDate(meta.date)}`,
+      '--------------------------------------------------'
+    ];
+
+    plan.exercises.forEach((ex) => {
+      ensureExerciseData(ex);
+      const log = state.logs[ex.id];
+      const st = computeExStats(ex);
+      totalVol += st.vol;
+      totalSets += st.filledSets;
+      if (st.filledSets > 0) doneEx++;
+      if (st.maxW > maxDayW) { maxDayW = st.maxW; maxDayEx = ex.name; }
+      const rn = parseFloat(log.rpe);
+      if (!isNaN(rn) && rn > maxRpe) maxRpe = rn;
+
+      const parts = [];
+      for (let i = 0; i < 4; i++) {
+        const s = log.sets[i];
+        if (ex.isBodyweight) {
+          if (String(s.r).trim() !== '') parts.push(`S${i + 1}:${s.r}`);
+        } else if (String(s.w).trim() !== '' && String(s.r).trim() !== '') {
+          parts.push(`${s.w}×${s.r}`);
+        }
+      }
+      if (parts.length) {
+        lines.push(`${ex.num}. ${ex.name}: ${parts.join(', ')} (${formatIntSk(st.vol)} kg${log.rpe ? ` | RPE ${log.rpe}` : ''})`);
+      }
+    });
+
+    lines.push('--------------------------------------------------');
+    lines.push(`CELKOVÝ OBJEM: ${formatIntSk(totalVol)} kg (${totalSets} sérií)`);
+
+    document.getElementById('dayReportPreview').textContent = lines.join('\n');
+    document.getElementById('kpiVol').textContent = `${formatIntSk(totalVol)} kg`;
+    document.getElementById('kpiProg').textContent = `${doneEx} / ${plan.exercises.length}`;
+    document.getElementById('kpiSets').textContent = `${totalSets} sérií`;
+    document.getElementById('kpiMax').textContent = maxDayW > 0 ? `${formatNumSk(maxDayW)} kg` : '— kg';
+    document.getElementById('kpiMaxEx').textContent = maxDayW > 0 ? maxDayEx : 'Bez záznamu';
+
+    const targetTxt = state.intensityMode === 'reentry' ? '6.5–7.0' : '7.0–7.5';
+    document.getElementById('kpiRpe').textContent = maxRpe > 0 ? `${formatNumSk(maxRpe)} / ${targetTxt}` : targetTxt;
+    const saf = document.getElementById('kpiSafety');
+    if (maxRpe >= 8.5) { saf.className = 'kpi-sub bad'; saf.textContent = 'Nad limitom! Znížte záťaž'; }
+    else if (maxRpe >= 8.0) { saf.className = 'kpi-sub warn'; saf.textContent = 'Hrana RPE — strážte driek'; }
+    else { saf.className = 'kpi-sub ok'; saf.textContent = 'RIR 2–3 · Driek OK'; }
+  }
+
+  function renderAll() {
+    renderChrome();
+    renderStepNav();
+    renderExercises();
+    renderSummaryAndReport();
+  }
+
+  /* ==========================
+     ACTIONS (NAV, MODE, PR, RESET, EXPORT, JSON)
+     ========================== */
+  function goToStep(stepIdx) {
+    const maxStep = WORKOUT_PLAN[state.activeDay].exercises.length + 1;
+    state.currentStep = Math.max(0, Math.min(maxStep, Math.round(stepIdx)));
+    saveState();
+    renderStepNav();
+    renderExercises();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function switchDayOrSession(dayKey) {
+    if (!WORKOUT_PLAN[dayKey]) return;
+    state.activeDay = dayKey;
+    const idx = state.sessionsMeta.findIndex((s) => s.type === dayKey);
+    if (idx >= 0) state.activeSessionIdx = idx;
+    state.currentStep = 0;
+    saveState();
+    renderAll();
+  }
+
+  function setIntensityMode(mode) {
+    state.intensityMode = mode;
+    WORKOUT_PLAN[state.activeDay].exercises.forEach((ex) => {
+      ensureExerciseData(ex);
+      const log = state.logs[ex.id];
+      const hasData = log.sets.some((s) => String(s.w).trim() !== '' || String(s.r).trim() !== '');
+      if (!hasData) log.estWeight = getEstimatedWeight(ex, mode);
+    });
+    saveState();
+    renderAll();
+    showToast(mode === 'reentry' ? 'Režim Deload (RPE 6.5–7.0)' : 'Režim Štandard (RPE 7.5)');
+  }
+
+  function setRoundingMode(mode) {
+    state.roundingMode = mode;
+    saveState();
+    renderAll();
+  }
+
+  function commitDayToRecords(dayKey) {
+    const plan = WORKOUT_PLAN[dayKey];
+    const today = toLocalISO(new Date());
+    let updated = 0;
+    plan.exercises.forEach((ex) => {
+      ensureExerciseData(ex);
+      const log = state.logs[ex.id];
+      const repsList = [];
+      const pairs = [];
+      let maxW = 0;
+      for (let i = 0; i < 4; i++) {
+        const wStr = String(log.sets[i].w).trim();
+        const rStr = String(log.sets[i].r).trim();
+        const wNum = parseFloatLoose(wStr);
+        const rNum = parseFloatLoose(rStr);
+        const hasW = !isNaN(wNum) && wNum >= 0 && wStr !== '';
+        const hasR = !isNaN(rNum) && rNum > 0 && rStr !== '';
+        if (ex.isBodyweight) {
+          if (hasR) { const ew = hasW ? wNum : 0; repsList.push(rStr); pairs.push({ w: ew, r: rNum }); if (ew > maxW) maxW = ew; }
+        } else if (hasW && hasR) {
+          repsList.push(rStr); pairs.push({ w: wNum, r: rNum }); if (wNum > maxW) maxW = wNum;
+        }
+      }
+      if (!repsList.length) return;
+      let maxRepsAtMax = 0;
+      pairs.forEach((p) => { if (p.w === maxW && p.r > maxRepsAtMax) maxRepsAtMax = p.r; });
+      const prev = state.exerciseRecords[ex.id];
+      const pW = prev && typeof prev.prWeight === 'number' ? prev.prWeight : 0;
+      const pR = prev && typeof prev.prReps === 'number' ? prev.prReps : 0;
+      let prW = pW, prR = pR;
+      if (!prev || maxW > pW || (maxW === pW && maxRepsAtMax > pR)) { prW = maxW; prR = maxRepsAtMax; }
+      state.exerciseRecords[ex.id] = { prWeight: prW, prReps: prR, lastWeight: maxW, lastReps: repsList, lastRpe: log.rpe || '', updatedAt: today };
+      updated++;
+    });
+    return updated;
+  }
+
+  function saveRecordsManual() {
+    const cnt = commitDayToRecords(state.activeDay);
+    saveState();
+    renderAll();
+    showToast(cnt > 0 ? `Uložených ${cnt} výkonov do histórie (PR)` : 'Žiadne vyplnené série');
+  }
+
+  function resetCurrentDay(btn) {
+    if (btn && btn.dataset.armed !== 'true') {
+      btn.dataset.origLabel = btn.textContent;
+      btn.dataset.armed = 'true';
+      btn.textContent = 'Potvrdiť?';
+      setTimeout(() => {
+        if (btn.dataset.armed === 'true') {
+          btn.dataset.armed = 'false';
+          btn.textContent = btn.dataset.origLabel || 'Resetovať deň';
+        }
+      }, 3500);
+      return;
+    }
+    if (btn) { btn.dataset.armed = 'false'; btn.textContent = btn.dataset.origLabel || 'Resetovať deň'; }
+    commitDayToRecords(state.activeDay);
+    state.currentStep = 0;
+    state.prep[state.activeDay] = { cardio: false, mcgill: false };
+    WORKOUT_PLAN[state.activeDay].exercises.forEach((ex) => {
+      state.logs[ex.id] = {
+        estWeight: getEstimatedWeight(ex, state.intensityMode),
+        warmupDone: {},
+        sets: [{ w: '', r: '' }, { w: '', r: '' }, { w: '', r: '' }, { w: '', r: '' }],
+        rpe: '',
+        noteText: ''
+      };
+      delete state.showOptionalSets[ex.id];
+    });
+    saveState();
+    closeModal('modalSettings');
+    renderAll();
+    showToast('Deň vynulovaný (výkony uložené do PR histórie)');
+  }
+
+  function copySheetsTsv(btn) {
+    const rows = WORKOUT_PLAN[state.activeDay].exercises.map((ex) => {
+      ensureExerciseData(ex);
+      const l = state.logs[ex.id];
+      return [l.sets[0].w, l.sets[0].r, l.sets[1].w, l.sets[1].r, l.sets[2].w, l.sets[2].r, l.sets[3].w, l.sets[3].r]
+        .map((v) => String(v ?? '').trim().replace(/\t|\n/g, ' ')).join('\t');
+    });
+    const tsv = rows.join('\n');
+    const ok = () => {
+      showToast('TSV (S1–S4) skopírované do schránky');
+      if (btn) { const o = btn.textContent; btn.textContent = 'TSV ✓'; setTimeout(() => { btn.textContent = o; }, 1800); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tsv).then(ok).catch(() => window.prompt('TSV pre Sheets:', tsv));
+    else window.prompt('TSV pre Sheets:', tsv);
+  }
+
+  function exportDayCsv() {
+    const plan = WORKOUT_PLAN[state.activeDay];
+    const meta = curSessionMeta();
+    const rows = [['Datum', 'Den', 'Poradie', 'Cvik', 'Nastavenie_Stroja', 'Odhad_Vaha_kg', 'S1_Vaha', 'S1_Op', 'S2_Vaha', 'S2_Op', 'S3_Vaha', 'S3_Op', 'S4_Vaha', 'S4_Op', 'Max_Vaha_kg', 'Objem_kg', 'RPE', 'Poznamka'].join(',')];
+    plan.exercises.forEach((ex) => {
+      ensureExerciseData(ex);
+      const log = state.logs[ex.id];
+      const st = computeExStats(ex);
+      const cols = [
+        formatSkDate(meta.date), plan.id, ex.num, ex.name, serializeMachineSettings(ex),
+        log.estWeight, log.sets[0].w, log.sets[0].r, log.sets[1].w, log.sets[1].r,
+        log.sets[2].w, log.sets[2].r, log.sets[3].w, log.sets[3].r,
+        st.maxW, st.vol, log.rpe, log.noteText
+      ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`);
+      rows.push(cols.join(','));
+    });
+    const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Treningovy_Tracker_FullBody_${plan.id}_${meta.date || 'export'}.csv`;
+    a.click();
+    showToast('CSV exportované');
+  }
+
+  function exportBackupJson() {
+    const payload = {
+      version: 'tactile-precision-v10',
+      exportedAt: new Date().toISOString(),
+      intensityMode: state.intensityMode,
+      roundingMode: state.roundingMode,
+      machineSettings: state.machineSettings,
+      exerciseRecords: state.exerciseRecords,
+      logs: state.logs
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `treningovy-dennik-v10-zaloha-${toLocalISO(new Date())}.json`;
+    a.click();
+    showToast('Záloha JSON stiahnutá');
+  }
+
+  function triggerImportJson() { document.getElementById('importJsonInput').click(); }
+
+  function importBackupJson(inputEl) {
+    const file = inputEl && inputEl.files && inputEl.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Neplatný formát');
+        if (parsed.intensityMode === 'standard' || parsed.intensityMode === 'reentry') state.intensityMode = parsed.intensityMode;
+        if (parsed.roundingMode === 'exact' || parsed.roundingMode === 'plates') state.roundingMode = parsed.roundingMode;
+        if (parsed.machineSettings && typeof parsed.machineSettings === 'object') state.machineSettings = Object.assign({}, state.machineSettings, parsed.machineSettings);
+        if (parsed.exerciseRecords && typeof parsed.exerciseRecords === 'object') state.exerciseRecords = Object.assign({}, state.exerciseRecords, parsed.exerciseRecords);
+        if (parsed.logs && typeof parsed.logs === 'object') state.logs = Object.assign({}, state.logs, parsed.logs);
+        ensureAllData();
+        saveState();
+        renderAll();
+        showToast('✅ Záloha JSON obnovená');
+      } catch (e) {
+        showToast('Neplatný JSON súbor');
+      } finally { inputEl.value = ''; }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  /* ==========================
+     GOOGLE SHEETS SYNC (BIDIRECTIONAL)
+     ========================== */
+  function matchSheetExercisesToPlan(dayType, sheetExercises) {
+    const planExs = WORKOUT_PLAN[dayType].exercises;
+    const mapped = {};
+    const used = new Set();
+    planExs.forEach((ex, idx) => {
+      const targetNorm = normName(ex.name);
+      let found = sheetExercises.find((se) => !used.has(se.row) && normName(se.name) === targetNorm);
+      if (!found) {
+        const numPrefix = ex.num.toLowerCase();
+        found = sheetExercises.find((se) => {
+          if (used.has(se.row)) return false;
+          const m = String(se.name || '').trim().match(/^(\d+[a-z]?)\./i);
+          return m && m[1].toLowerCase() === numPrefix;
+        });
+      }
+      if (!found && sheetExercises[idx] && !used.has(sheetExercises[idx].row)) {
+        found = sheetExercises[idx];
+      }
+      if (found) {
+        used.add(found.row);
+        mapped[ex.id] = found;
+      }
+    });
+    return mapped;
+  }
+
+  function applySessionFromSheets(meta, rawSession) {
+    const dayType = WORKOUT_PLAN[meta.type] ? meta.type : 'A';
+    const matched = matchSheetExercisesToPlan(dayType, rawSession.exercises || []);
+    meta.sheetRows = {};
+
+    WORKOUT_PLAN[dayType].exercises.forEach((ex) => {
+      ensureExerciseData(ex);
+      const se = matched[ex.id];
+      if (!se) return;
+      meta.sheetRows[ex.id] = { row: se.row, name: se.name };
+      if (se.machine) parseMachineIntoFields(ex, se.machine);
+      const log = state.logs[ex.id];
+      if (se.estWeight !== null && se.estWeight !== undefined && se.estWeight !== '') {
+        log.estWeight = String(se.estWeight);
+      }
+      if (Array.isArray(se.sets)) {
+        for (let i = 0; i < 4; i++) {
+          const sd = se.sets[i] || {};
+          log.sets[i].w = (sd.weight !== null && sd.weight !== undefined) ? String(sd.weight) : '';
+          log.sets[i].r = (sd.reps !== null && sd.reps !== undefined) ? String(sd.reps) : '';
+        }
+      }
+      if (se.note !== undefined) {
+        const parsed = parseNoteAndRpe(se.note);
+        if (parsed.rpe) log.rpe = parsed.rpe;
+        log.noteText = parsed.noteText;
+      }
+    });
+  }
+
+  function pickBestSessionIndex() {
+    const today = toLocalISO(new Date());
+    let idx = state.sessionsMeta.findIndex((s) => s.date === today);
+    if (idx === -1) idx = state.sessionsMeta.findIndex((s) => s.date && s.date >= today);
+    if (idx === -1) {
+      for (let i = state.sessionsMeta.length - 1; i >= 0; i--) {
+        if (state.sessionsMeta[i].date) { idx = i; break; }
+      }
+    }
+    return idx >= 0 ? idx : 0;
+  }
+
+  async function fetchFromSheets(silent) {
+    if (!state.apiUrl) {
+      if (!silent) { openModal('modalSettings'); showToast('Najprv vlož Apps Script /exec URL'); }
+      return;
+    }
+    const btn = document.getElementById('btnSync');
+    btn.classList.add('syncing');
+    try {
+      const sep = state.apiUrl.includes('?') ? '&' : '?';
+      const url = `${state.apiUrl}${sep}action=list${state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : ''}`;
+      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+      const data = await res.json();
+      if (!data.ok || !Array.isArray(data.sessions) || !data.sessions.length) {
+        throw new Error(data.error || 'Sheets nevrátil žiadne tréningy.');
+      }
+
+      const newMetas = data.sessions.map((s, idx) => ({
+        blockIndex: idx,
+        title: s.title || WORKOUT_PLAN[s.type || 'A'].heading,
+        type: (s.type && WORKOUT_PLAN[s.type]) ? s.type : 'A',
+        dateRow: s.dateRow || null,
+        date: s.date || toLocalISO(new Date()),
+        originalDate: s.date || toLocalISO(new Date()),
+        totalVolume: s.totalVolume || 0,
+        sheetRows: {}
+      }));
+
+      // Zachovaj neodoslané lokálne dáta pre dirty bloky
+      const prevDirty = new Set(Object.keys(state.dirtySessionKeys || {}));
+      const oldByRow = {};
+      state.sessionsMeta.forEach((m) => { if (m.dateRow) oldByRow[m.dateRow] = m; });
+
+      // Vyber najlepšiu session podľa dátumu
+      state.sessionsMeta = newMetas.map((nm) => {
+        const key = sessionKey(nm);
+        if (prevDirty.has(key) && oldByRow[nm.dateRow]) return oldByRow[nm.dateRow];
+        return nm;
+      });
+      const bestIdx = pickBestSessionIndex();
+      state.activeSessionIdx = bestIdx;
+      const bestMeta = state.sessionsMeta[bestIdx];
+      state.activeDay = bestMeta.type;
+
+      // Načítaj hodnoty pre najnovšie bloky A, B, C (len ak nie sú dirty)
+      ['A', 'B', 'C'].forEach((t) => {
+        const candidates = data.sessions.filter((s) => ((s.type && WORKOUT_PLAN[s.type]) ? s.type : 'A') === t);
+        if (!candidates.length) return;
+        const chosen = candidates.find((s) => s.dateRow === bestMeta.dateRow) || candidates[candidates.length - 1];
+        const mIdx = state.sessionsMeta.findIndex((m) => m.dateRow === chosen.dateRow);
+        if (mIdx >= 0 && !prevDirty.has(sessionKey(state.sessionsMeta[mIdx]))) {
+          applySessionFromSheets(state.sessionsMeta[mIdx], chosen);
+        }
+      });
+
+      state.lastSync = new Date().toISOString();
+      saveState();
+      renderAll();
+      renderSessionList();
+      const msg = `Načítané (${data.sessions.length} blokov)`;
+      document.getElementById('cfgStatus').textContent = `OK · ${new Date().toLocaleTimeString('sk-SK')} — ${msg}`;
+      if (!silent) showToast(`✅ ${msg}`);
+    } catch (err) {
+      document.getElementById('cfgStatus').textContent = `Chyba: ${err.message}`;
+      if (!silent) showToast(`Chyba načítania: ${err.message}`);
+    } finally {
+      btn.classList.remove('syncing');
+      renderSyncBtn();
+    }
+  }
+
+  async function pushCurrentSession() {
+    const meta = curSessionMeta();
+    const plan = WORKOUT_PLAN[state.activeDay];
+    if (!state.apiUrl) {
+      openModal('modalSettings');
+      showToast('Zadaj URL Apps Scriptu pre synchronizáciu');
+      return;
+    }
+    if (!meta.dateRow) {
+      await fetchFromSheets(false);
+      return;
+    }
+    const btn = document.getElementById('btnSync');
+    btn.classList.add('syncing');
+    try {
+      const payload = {
+        token: state.apiToken || '',
+        blockDateRow: meta.dateRow,
+        title: meta.title,
+        type: meta.type,
+        originalDate: meta.originalDate || meta.date,
+        newDate: meta.date,
+        exercises: plan.exercises.map((ex) => {
+          ensureExerciseData(ex);
+          const log = state.logs[ex.id];
+          const sr = (meta.sheetRows && meta.sheetRows[ex.id]) || {};
+          return {
+            row: sr.row || null,
+            name: sr.name || ex.name,
+            machine: serializeMachineSettings(ex),
+            estWeight: ex.isBodyweight ? null : (String(log.estWeight).trim() === '' ? null : parseFloatLoose(log.estWeight)),
+            sets: log.sets.slice(0, 4).map((st) => ({
+              weight: String(st.w).trim() === '' ? null : parseFloatLoose(st.w),
+              reps: String(st.r).trim() === '' ? null : Math.round(parseFloatLoose(st.r))
+            })),
+            note: composeSheetNote(log)
+          };
+        })
+      };
+
+      const res = await fetch(state.apiUrl, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Chyba pri ukladaní.');
+
+      meta.date = data.writtenDate || meta.date;
+      meta.originalDate = data.writtenDate || meta.date;
+      if (typeof data.recalculatedVolume === 'number') meta.totalVolume = data.recalculatedVolume;
+      delete state.dirtySessionKeys[sessionKey(meta)];
+      commitDayToRecords(state.activeDay);
+      state.lastSync = new Date().toISOString();
+      saveState();
+      renderAll();
+      showToast(`✅ Uložené do Sheets (${formatSkDate(meta.date)})`);
+    } catch (err) {
+      showToast(`Offline / chyba: zmeny ostali v telefóne (${err.message})`);
+    } finally {
+      btn.classList.remove('syncing');
+      renderSyncBtn();
+    }
+  }
+
+  function renderSessionList() {
+    const el = document.getElementById('sessionList');
+    el.innerHTML = '';
+    state.sessionsMeta.forEach((m, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `session-item ${i === state.activeSessionIdx ? 'active' : ''}`;
+      const dirty = state.dirtySessionKeys[sessionKey(m)] ? ' · neuložené' : '';
+      const shortT = String(m.title || `Full Body ${m.type}`).replace(/^📅\s*/, '').replace(/TRÉNING\s*#\d+\s*-\s*/i, '');
+      btn.innerHTML = `
+        <div style="min-width:0;">
+          <div class="si-title">${escapeHtml(shortT)}</div>
+          <div class="si-date tabular">📅 ${formatSkDate(m.date)}${dirty}</div>
+        </div>
+        <div class="si-vol tabular">${m.totalVolume ? formatIntSk(m.totalVolume) + ' kg' : m.type}</div>
+      `;
+      btn.addEventListener('click', () => {
+        state.activeSessionIdx = i;
+        state.activeDay = WORKOUT_PLAN[m.type] ? m.type : 'A';
+        state.currentStep = 0;
+        saveState();
+        closeModal('modalSessions');
+        renderAll();
+        if (state.apiUrl && m.dateRow && !state.dirtySessionKeys[sessionKey(m)]) {
+          // Načítaj presný blok z Sheets pre tento dátum
+          fetchSingleSessionByDate(m);
+        }
+      });
+      el.appendChild(btn);
+    });
+  }
+
+  async function fetchSingleSessionByDate(meta) {
+    try {
+      const sep = state.apiUrl.includes('?') ? '&' : '?';
+      const url = `${state.apiUrl}${sep}action=get&date=${encodeURIComponent(meta.date)}${state.apiToken ? '&token=' + encodeURIComponent(state.apiToken) : ''}`;
+      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+      const data = await res.json();
+      if (data.ok && data.session) {
+        applySessionFromSheets(meta, data.session);
+        saveState();
+        renderAll();
+        showToast(`Načítaný tréning ${formatSkDate(meta.date)}`);
+      }
+    } catch (e) {}
+  }
+
+  function openModal(id) {
+    if (id === 'modalSessions') renderSessionList();
+    if (id === 'modalSettings') {
+      document.getElementById('cfgUrl').value = state.apiUrl || '';
+      document.getElementById('cfgToken').value = state.apiToken || '';
+      document.getElementById('cfgDark').checked = !!state.dark;
+      document.getElementById('cfgAutoAdvance').checked = !!state.autoAdvance;
+    }
+    document.getElementById(id).classList.add('open');
+  }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  /* ==========================
+     EVENT WIRING
+     ========================== */
+  document.getElementById('btnOpenSessions').addEventListener('click', () => openModal('modalSessions'));
+  document.getElementById('btnOpenSettings').addEventListener('click', () => openModal('modalSettings'));
+  document.getElementById('btnWakeQuick').addEventListener('click', cycleAodMode);
+
+  document.getElementById('btnSync').addEventListener('click', () => {
+    const meta = curSessionMeta();
+    if (state.dirtySessionKeys[sessionKey(meta)] || !state.apiUrl) pushCurrentSession();
+    else fetchFromSheets(false);
+  });
+
+  document.getElementById('dateInput').addEventListener('change', (e) => {
+    if (!e.target.value) return;
+    const meta = curSessionMeta();
+    meta.date = e.target.value;
+    markDirty();
+    renderChrome();
+    renderSummaryAndReport();
+    showToast(`Dátum zmenený na ${formatSkDate(e.target.value)} (nezabudni Uložiť)`);
+  });
+
+  document.getElementById('btnToggleView').addEventListener('click', () => {
+    state.stepViewMode = state.stepViewMode === 'all' ? 'step' : 'all';
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById('mcgillToggleBtn').addEventListener('click', () => {
+    const b = document.getElementById('mcgillBody');
+    const isHidden = b.classList.toggle('hidden');
+    document.getElementById('mcgillToggleBtn').setAttribute('aria-expanded', String(!isHidden));
+  });
+
+  document.getElementById('prepCardio').addEventListener('change', (e) => {
+    state.prep[state.activeDay].cardio = e.target.checked;
+    saveState();
+    renderStepNav();
+  });
+  document.getElementById('prepMcgill').addEventListener('change', (e) => {
+    state.prep[state.activeDay].mcgill = e.target.checked;
+    saveState();
+    renderStepNav();
+  });
+  document.getElementById('btnToggleSpinal').addEventListener('click', (e) => {
+    const dr = document.getElementById('spinalDrawer');
+    const open = dr.classList.toggle('hidden');
+    e.target.textContent = open ? 'Technika a zákazy' : 'Skryť techniku';
+    e.target.setAttribute('aria-expanded', String(!open));
+  });
+
+  document.getElementById('btnWarmupNext').addEventListener('click', () => goToStep(1));
+  document.getElementById('btnReportPrev').addEventListener('click', () => goToStep(WORKOUT_PLAN[state.activeDay].exercises.length));
+  document.getElementById('btnReportHome').addEventListener('click', () => goToStep(0));
+  document.getElementById('btnSaveRecords').addEventListener('click', saveRecordsManual);
+  document.getElementById('btnCopyReport').addEventListener('click', () => {
+    const txt = document.getElementById('dayReportPreview').textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast('Report skopírovaný'));
+  });
+  document.getElementById('btnPushReport').addEventListener('click', pushCurrentSession);
+  document.getElementById('btnCopyTsvReport').addEventListener('click', (e) => copySheetsTsv(e.target));
+  document.getElementById('btnExportCsvReport').addEventListener('click', exportDayCsv);
+
+  document.getElementById('mBtnPrev').addEventListener('click', () => goToStep(state.currentStep - 1));
+  document.getElementById('mBtnNext').addEventListener('click', () => goToStep(state.currentStep + 1));
+
+  document.getElementById('btnFetchSheets').addEventListener('click', () => fetchFromSheets(false));
+  document.getElementById('btnPickToday').addEventListener('click', () => {
+    const idx = pickBestSessionIndex();
+    state.activeSessionIdx = idx;
+    state.activeDay = WORKOUT_PLAN[state.sessionsMeta[idx].type] ? state.sessionsMeta[idx].type : 'A';
+    state.currentStep = 0;
+    saveState();
+    closeModal('modalSessions');
+    renderAll();
+    showToast(`Vybraný dátum: ${formatSkDate(curSessionMeta().date)}`);
+  });
+
+  document.getElementById('btnSaveCfg').addEventListener('click', () => {
+    state.apiUrl = document.getElementById('cfgUrl').value.trim();
+    state.apiToken = document.getElementById('cfgToken').value.trim();
+    saveState();
+    closeModal('modalSettings');
+    if (state.apiUrl) fetchFromSheets(false);
+    else { renderSyncBtn(); showToast('URL vymazaná — lokálny režim'); }
+  });
+
+  document.getElementById('cfgDark').addEventListener('change', (e) => {
+    state.dark = e.target.checked;
+    saveState();
+    renderChrome();
+  });
+  document.getElementById('cfgAutoAdvance').addEventListener('change', (e) => {
+    state.autoAdvance = e.target.checked;
+    saveState();
+  });
+
+  // Volume sliders
+  ['dVolSlider', 'mVolSlider'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', () => setTimerVolume(el.value, false));
+    el.addEventListener('change', () => setTimerVolume(el.value, true));
+  });
+
+  document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => closeModal(b.dataset.close)));
+  document.querySelectorAll('.overlay').forEach((ov) => ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('open'); }));
+
+  // Swipe left/right on mobile step mode
+  let tx = 0, ty = 0;
+  const stage = document.getElementById('swipeStage');
+  stage.addEventListener('touchstart', (e) => {
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName) || e.target.closest('.quick-actions') || e.target.closest('.pills-row')) return;
+    tx = e.changedTouches[0].screenX;
+    ty = e.changedTouches[0].screenY;
+  }, { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    if (!tx || state.stepViewMode === 'all') return;
+    const dx = e.changedTouches[0].screenX - tx;
+    const dy = e.changedTouches[0].screenY - ty;
+    tx = 0;
+    if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      goToStep(state.currentStep + (dx < 0 ? 1 : -1));
+    }
+  }, { passive: true });
+
+  // PWA Install prompt
+  let deferredInstall = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstall = e;
+    document.getElementById('btnInstallPwa').classList.remove('hidden');
+  });
+  document.getElementById('btnInstallPwa').addEventListener('click', async () => {
+    if (!deferredInstall) return;
+    deferredInstall.prompt();
+    await deferredInstall.userChoice;
+    deferredInstall = null;
+    document.getElementById('btnInstallPwa').classList.add('hidden');
+  });
+
+  // Expose needed inline handlers
+  Object.assign(window, {
+    switchDayOrSession, goToStep, setIntensityMode, setRoundingMode,
+    startRestTimer, toggleTimerPause, addTimerSeconds, resetTimer,
+    toggleSound, toggleVibrate, playTestTone, setAodMode,
+    copySheetsTsv, exportDayCsv, exportBackupJson, triggerImportJson,
+    importBackupJson, resetCurrentDay, openModal, closeModal
+  });
+
+  // Service Worker registration isolated to repo scope
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    });
+  }
+
+  // Boot
+  renderAll();
+  renderTimerUI();
+  syncWakeLock();
+  if (state.apiUrl) fetchFromSheets(true);
+})();
+</script>
+</body>
+</html>
