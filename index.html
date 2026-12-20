@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Gym v9 PWA" />
-  <title>Full Body — Gym Tracker PWA v4</title>
+  <title>Full Body — Gym Tracker PWA v4.1</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -227,7 +227,7 @@
     /* MAIN GRID */
     .content-grid {
       flex: 1 1 auto; width: 100%; max-width: 1240px; margin: 0 auto;
-      padding: 2px 12px calc(104px + var(--safe-bottom));
+      padding: 2px 12px calc(120px + var(--safe-bottom));
       display: grid; grid-template-columns: 1fr; gap: 10px; align-items: start;
     }
     .main-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -510,24 +510,50 @@
     .btn.tint { background: var(--primary-tint); border-color: var(--primary-border); color: var(--primary); }
     .btn.danger-outline { color: var(--danger); border-color: var(--danger); background: var(--surface); }
 
-    /* APPLE BOTTOM DOCK (PRIMARY PILL ROW + UTILITY BAR) */
+    /* TOP QUICK UTILS (AUDIO / AOD / SETTINGS) */
+    .top-quick-utils {
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .top-util-btn {
+      height: 28px; padding: 0 8px; border-radius: 999px;
+      border: 1px solid var(--hairline); background: var(--surface);
+      color: var(--ink-sec); font-size: 11px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+      cursor: pointer; white-space: nowrap; box-shadow: var(--shadow-pill);
+    }
+    .top-util-btn.active {
+      background: var(--primary-tint); border-color: var(--primary-border); color: var(--primary);
+    }
+    .top-util-btn:active { transform: scale(0.95); }
+
+    /* APPLE BOTTOM DOCK (NAV + DEDICATED BIG REST TIMER) */
     .mobile-dock {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border-top: 1px solid var(--hairline);
-      padding: 8px 12px calc(6px + var(--safe-bottom));
+      padding: 6px 12px calc(6px + var(--safe-bottom));
       display: flex; flex-direction: column; gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
     }
-    body.dark .mobile-dock { background: rgba(21, 26, 32, 0.88); }
+    body.dark .mobile-dock { background: rgba(21, 26, 32, 0.92); }
+
+    .dock-timer-progress {
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--well); overflow: hidden;
+    }
+    .dock-timer-progress-fill {
+      height: 100%; width: 0%; background: var(--primary);
+      transition: width 0.2s linear;
+    }
 
     .dock-primary-row {
       display: grid; grid-template-columns: 1fr auto 1fr;
       gap: 8px; align-items: center;
     }
     .dock-nav-pill {
-      height: 40px; padding: 0 10px; border-radius: 999px;
+      height: 36px; padding: 0 10px; border-radius: 999px;
       border: 1px solid var(--hairline); background: var(--surface);
       color: var(--ink); font-size: 11.5px; font-weight: 700;
       display: inline-flex; align-items: center; justify-content: center; gap: 3px;
@@ -537,32 +563,80 @@
     .dock-nav-pill:disabled { opacity: 0.32; pointer-events: none; }
 
     .dock-center-cta {
-      height: 42px; padding: 0 16px; border-radius: 999px;
+      height: 36px; padding: 0 14px; border-radius: 999px;
       border: 0; background: var(--primary); color: var(--on-primary);
-      font-size: 12px; font-weight: 700; letter-spacing: -0.01em;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-size: 11.5px; font-weight: 700; letter-spacing: -0.01em;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
       cursor: pointer; white-space: nowrap; box-shadow: var(--shadow-cta);
       transition: background 0.15s, transform 0.1s;
-      min-width: 148px;
     }
     .dock-center-cta:active { transform: scale(0.96); }
-    .dock-center-cta.dirty { background: var(--primary); }
-    .dock-center-cta.timer-running { background: #0F172A; color: #FFFFFF; box-shadow: 0 6px 18px rgba(15,23,42,0.28); }
-    .dock-center-cta.timer-warn { background: var(--danger); color: #FFFFFF; animation: pulseWarn 0.9s infinite; }
-    .dock-center-cta.timer-done { background: var(--spine); color: #FFFFFF; }
-    body.dark .dock-center-cta.timer-running { background: #F1F5F9; color: #0F172A; }
-    @keyframes pulseWarn { 0%, 100% { opacity: 1; } 50% { opacity: 0.82; } }
 
-    .dock-utils-row {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      padding-top: 2px;
+    /* DEDICATED BIG REST TIMER BAR */
+    .dock-timer-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 8px 6px 12px; border-radius: 14px;
+      background: var(--well); border: 1px solid var(--hairline);
+      min-height: 52px;
     }
-    .dock-util-btn {
-      border: 0; background: transparent; padding: 3px 0;
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      font-size: 11px; font-weight: 600; color: var(--ink-sec); cursor: pointer;
+    .dock-timer-left {
+      display: flex; flex-direction: column; min-width: 0; line-height: 1.05;
+      cursor: pointer;
     }
-    .dock-util-btn.active { color: var(--primary); font-weight: 700; }
+    .dock-timer-lbl {
+      font-size: 9.5px; font-weight: 800; letter-spacing: 0.05em;
+      text-transform: uppercase; color: var(--ink-muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px;
+    }
+    .dock-timer-clock {
+      font-size: 25px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink);
+    }
+    .dock-timer-controls {
+      display: flex; align-items: center; gap: 5px; flex: 0 0 auto;
+    }
+    .dt-btn {
+      height: 38px; min-width: 40px; padding: 0 8px; border-radius: 10px;
+      border: 1px solid var(--hairline); background: var(--surface);
+      color: var(--ink); font-size: 12px; font-weight: 800;
+      cursor: pointer; box-shadow: var(--shadow-pill);
+    }
+    .dt-btn:active { transform: scale(0.94); }
+    .dt-btn.play {
+      height: 38px; padding: 0 14px; min-width: 72px;
+      background: var(--primary); border-color: var(--primary); color: var(--on-primary);
+      font-size: 12.5px;
+    }
+
+    /* Timer Warning / Done States on Dedicated Row */
+    .mobile-dock[data-state="warning"] {
+      background: var(--danger); border-top-color: var(--danger);
+      animation: pulseWarn 0.9s infinite;
+    }
+    .mobile-dock[data-state="warning"] .dock-timer-progress { background: rgba(255,255,255,0.28); }
+    .mobile-dock[data-state="warning"] .dock-timer-progress-fill { background: #FFFFFF; }
+    .mobile-dock[data-state="warning"] .dock-timer-row {
+      background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.35);
+    }
+    .mobile-dock[data-state="warning"] .dock-timer-lbl,
+    .mobile-dock[data-state="warning"] .dock-timer-clock { color: #FFFFFF; }
+    .mobile-dock[data-state="warning"] .dt-btn.play {
+      background: #FFFFFF; border-color: #FFFFFF; color: var(--danger);
+    }
+
+    .mobile-dock[data-state="done"] {
+      background: var(--spine); border-top-color: var(--spine);
+    }
+    .mobile-dock[data-state="done"] .dock-timer-progress { background: rgba(255,255,255,0.28); }
+    .mobile-dock[data-state="done"] .dock-timer-progress-fill { background: #FFFFFF; }
+    .mobile-dock[data-state="done"] .dock-timer-row {
+      background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.38);
+    }
+    .mobile-dock[data-state="done"] .dock-timer-lbl,
+    .mobile-dock[data-state="done"] .dock-timer-clock { color: #FFFFFF; }
+    .mobile-dock[data-state="done"] .dt-btn.play {
+      background: #FFFFFF; border-color: #FFFFFF; color: var(--spine);
+    }
+    @keyframes pulseWarn { 0%, 100% { opacity: 1; } 50% { opacity: 0.86; } }
 
     /* DESKTOP SIDEBAR */
     .side-card {
@@ -681,12 +755,12 @@
       body.mode-step .app-shell { height: 100dvh; overflow: hidden; }
       body.mode-step .content-grid {
         flex: 1 1 auto; min-height: 0; overflow: hidden;
-        padding-bottom: calc(96px + var(--safe-bottom));
+        padding-bottom: calc(114px + var(--safe-bottom));
       }
       body.mode-step .main-col { height: 100%; min-height: 0; }
       body.mode-step .exercise-list { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
       body.mode-step .card.step-fill { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-      .desktop-ex-nav { display: none; }
+      .desktop-ex-nav { display: none !important; }
     }
 
     @media (max-width: 1023px) and (max-height: 750px) {
@@ -706,6 +780,7 @@
       .day-tabs-desktop { display: flex; }
       .big-chevron { display: none; }
       .mobile-dock { display: none; }
+      .top-quick-utils { display: none; }
       .content-grid {
         grid-template-columns: minmax(0, 8fr) minmax(300px, 4fr);
         gap: 20px; padding: 10px 16px 40px;
@@ -728,8 +803,13 @@
   <header class="top-header">
     <div class="top-header-inner">
       <div class="eyebrow-row">
-        <span class="eyebrow">GYM TRACKER · V4 PWA</span>
-        <button type="button" class="view-toggle-link" id="btnToggleView">Všetko</button>
+        <span class="eyebrow">GYM TRACKER · V4.1</span>
+        <div class="top-quick-utils">
+          <button type="button" class="top-util-btn" id="mUtilAudio" aria-label="Hlasitosť a časovač">🔊 85%</button>
+          <button type="button" class="top-util-btn" id="mUtilAod" aria-label="Always On Display">◐</button>
+          <button type="button" class="top-util-btn" id="mUtilSettings" aria-label="Nastavenia">⚙</button>
+          <button type="button" class="view-toggle-link" id="btnToggleView" style="margin-left:2px;">Všetko</button>
+        </div>
       </div>
       <div class="title-row">
         <button type="button" class="big-title-btn" id="btnOpenSessions" aria-label="Vybrať tréning A/B/C">
@@ -961,17 +1041,24 @@
     </aside>
   </div>
 
-  <!-- APPLE-STYLE BOTTOM BAR -->
-  <footer class="mobile-dock">
+  <!-- APPLE-STYLE BOTTOM BAR: NAV + BIG DEDICATED REST TIMER -->
+  <footer class="mobile-dock" id="mobileDock" data-state="idle">
+    <div class="dock-timer-progress"><div class="dock-timer-progress-fill" id="mTimerFill"></div></div>
     <div class="dock-primary-row">
       <button type="button" class="dock-nav-pill" id="mBtnPrev">‹ Späť</button>
       <button type="button" class="dock-center-cta" id="mCenterCta">Zapísať do Sheets</button>
       <button type="button" class="dock-nav-pill" id="mBtnNext">Ďalej ›</button>
     </div>
-    <div class="dock-utils-row">
-      <button type="button" class="dock-util-btn" id="mUtilAudio">🔊 Audio</button>
-      <button type="button" class="dock-util-btn" id="mUtilAod">◐ AOD Auto</button>
-      <button type="button" class="dock-util-btn" id="mUtilSettings">⚙ Settings</button>
+    <div class="dock-timer-row">
+      <div class="dock-timer-left" onclick="openModal('modalAudio')" title="Nastavenia zvuku a predvoľby časovača">
+        <span class="dock-timer-lbl" id="mTimerCtx">PAUZA</span>
+        <span class="dock-timer-clock tabular" id="mTimerDisplay">01:30</span>
+      </div>
+      <div class="dock-timer-controls">
+        <button type="button" class="dt-btn tabular" onclick="addTimerSeconds(-15)" aria-label="Mínus 15 sekúnd">−15</button>
+        <button type="button" class="dt-btn tabular" onclick="addTimerSeconds(15)" aria-label="Plus 15 sekúnd">+15</button>
+        <button type="button" class="dt-btn play" id="mTimerToggle" onclick="toggleTimerPause()">Štart</button>
+      </div>
     </div>
   </footer>
 </div>
@@ -1636,8 +1723,9 @@
     document.querySelectorAll('[data-aod]').forEach((b) => { b.classList.toggle('active', b.dataset.aod === state.aodMode); b.disabled = !sup; });
     const utilAod = document.getElementById('mUtilAod');
     if (utilAod) {
-      const lbl = state.aodMode === 'on' ? '☀ AOD Zap' : (state.aodMode === 'auto' ? '◐ AOD Auto' : '☾ AOD Vyp');
+      const lbl = state.aodMode === 'on' ? '☀' : (state.aodMode === 'auto' ? '◐' : '☾');
       utilAod.textContent = lbl;
+      utilAod.title = state.aodMode === 'on' ? 'AOD: Zapnuté' : (state.aodMode === 'auto' ? 'AOD: Auto' : 'AOD: Vypnuté');
       utilAod.classList.toggle('active', state.aodMode === 'on' || (state.aodMode === 'auto' && timer.running));
     }
     const utilAudio = document.getElementById('mUtilAudio');
@@ -1687,17 +1775,31 @@
     if (dBtn) dBtn.textContent = label;
     if (mmBtn) mmBtn.textContent = label;
 
-    // Centered mobile pill dynamically switches between live timer and "Zapísať do Sheets"
+    // Dedicated big mobile rest timer bar
+    const mDock = document.getElementById('mobileDock');
+    if (mDock) mDock.dataset.state = stName;
+    const mClock = document.getElementById('mTimerDisplay');
+    if (mClock) mClock.textContent = clock;
+    const mFill = document.getElementById('mTimerFill');
+    if (mFill) mFill.style.width = `${pct}%`;
+    const mCtx = document.getElementById('mTimerCtx');
+    if (mCtx) {
+      if (timer.done) mCtx.textContent = 'KONIEC PAUZY!';
+      else if (isWarn) mCtx.textContent = 'POSLEDNÝCH 10 s';
+      else if (timer.running) mCtx.textContent = timer.contextLabel;
+      else if (timer.hasStarted) mCtx.textContent = 'POZASTAVENÉ';
+      else mCtx.textContent = 'PAUZA';
+    }
+    const mToggle = document.getElementById('mTimerToggle');
+    if (mToggle) {
+      mToggle.textContent = timer.running ? 'Pauza' : (timer.done ? 'OK' : 'Štart');
+    }
+
+    // Center button stays strictly for saving to Google Sheets
     const cta = document.getElementById('mCenterCta');
     if (cta) {
-      cta.classList.remove('timer-running', 'timer-warn', 'timer-done', 'dirty');
-      if (isWarn) { cta.classList.add('timer-warn'); cta.textContent = `⏱ ${clock} · Pauza`; }
-      else if (timer.done) { cta.classList.add('timer-done'); cta.textContent = '✓ Koniec pauzy'; }
-      else if (timer.running) { cta.classList.add('timer-running'); cta.textContent = `⏱ ${clock} · Stop`; }
-      else {
-        const isDirty = !!state.dirtyKeys[curDirtyKey()];
-        cta.textContent = isDirty ? 'Zapísať do Sheets' : 'Zapísať do Sheets ✓';
-      }
+      const isDirty = !!state.dirtyKeys[curDirtyKey()];
+      cta.textContent = isDirty ? 'Zapísať do Sheets' : 'Zapísať do Sheets ✓';
     }
   }
 
@@ -2516,7 +2618,7 @@
     const topBtn = document.getElementById('btnSyncTop');
     const cta = document.getElementById('mCenterCta');
     topBtn.classList.add('syncing');
-    if (cta && !timer.running) cta.textContent = 'Zapisujem...';
+    if (cta) cta.textContent = 'Zapisujem...';
     try {
       const payload = {
         token: state.apiToken || '',
@@ -2624,10 +2726,7 @@
   document.getElementById('mUtilSettings').addEventListener('click', () => openModal('modalSettings'));
   document.getElementById('btnSyncTop').addEventListener('click', pushCurrentSession);
 
-  document.getElementById('mCenterCta').addEventListener('click', () => {
-    if (timer.running || timer.done) toggleTimerPause();
-    else pushCurrentSession();
-  });
+  document.getElementById('mCenterCta').addEventListener('click', pushCurrentSession);
 
   document.getElementById('dateInput').addEventListener('change', (e) => {
     if (!e.target.value) return;
