@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Gym v9 PWA" />
-  <title>Full Body — Gym Tracker PWA v4.4</title>
+  <title>Full Body — Gym Tracker PWA v4.5</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -540,21 +540,16 @@
       background: var(--primary-tint); border-color: var(--primary-border); color: var(--primary);
     }
     .top-util-btn:active { transform: scale(0.95); }
-    .top-util-pill {
-      display: inline-flex; align-items: center; height: 28px;
-      border-radius: 999px; border: 1px solid var(--hairline);
-      background: var(--surface); box-shadow: var(--shadow-pill);
-      overflow: hidden;
-    }
-    .top-util-pill .top-util-btn {
-      height: 100%; border: 0; border-radius: 0; box-shadow: none;
-      background: transparent; padding: 0 8px;
-    }
-    .top-util-pill .top-util-btn.active {
-      background: var(--primary-tint); color: var(--primary);
-    }
-    .top-util-divider {
-      width: 1px; height: 14px; background: var(--hairline); flex: 0 0 1px;
+    .top-util-btn.pill-wide {
+      min-width: 62px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      box-shadow: var(--shadow-pill);
+      font-size: 11px;
+      font-weight: 700;
     }
 
     /* APPLE BOTTOM DOCK (NAV + DEDICATED BIG REST TIMER) */
@@ -842,13 +837,10 @@
   <header class="top-header">
     <div class="top-header-inner">
       <div class="eyebrow-row">
-        <span class="eyebrow">GYM TRACKER · V4.4</span>
+        <span class="eyebrow">GYM TRACKER · V4.5</span>
         <div class="top-quick-utils">
-          <div class="top-util-pill">
-            <button type="button" class="top-util-btn" id="mUtilTimer" aria-label="Zobraziť časovač">⏱</button>
-            <span class="top-util-divider" aria-hidden="true"></span>
-            <button type="button" class="top-util-btn" id="mUtilAudio" aria-label="Hlasitosť a časovač">🔊 85%</button>
-          </div>
+          <button type="button" class="top-util-btn pill-wide" id="mUtilTimer" aria-label="Zobraziť časovač">⏱ Čas</button>
+          <button type="button" class="top-util-btn pill-wide" id="mUtilAudio" aria-label="Hlasitosť a zvuk">🔊 85%</button>
           <button type="button" class="top-util-btn" id="mUtilAod" aria-label="Always On Display">◐</button>
           <button type="button" class="top-util-btn" id="mUtilSettings" aria-label="Nastavenia">⚙</button>
           <button type="button" class="view-toggle-link" id="btnToggleView" style="margin-left:2px;">Všetko</button>
@@ -2731,7 +2723,13 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
-      const data = await res.json();
+      const rawText = await res.text();
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch (e) {
+        throw new Error('Sheets nevrátil JSON (skontroluj nasadenie Code.gs).');
+      }
       if (!data.ok) throw new Error(data.error || 'Chyba pri zápise.');
 
       delete state.dirtyKeys[curDirtyKey()];
@@ -2741,7 +2739,11 @@
       const actionTxt = data.mode === 'created' ? 'Nový blok vytvorený' : 'Blok aktualizovaný';
       showToast(`✓ ${actionTxt} (${formatSkDateShort(data.writtenDate || state.workoutDate)})`);
     } catch (err) {
-      showToast(`Offline / chyba: uložené v mobile (${err.message})`);
+      const msg = err && err.message ? err.message : String(err);
+      const stEl = document.getElementById('cfgStatus');
+      if (stEl) stEl.textContent = `Chyba zápisu: ${msg}`;
+      showToast(`Chyba zápisu: ${msg}`);
+      console.error('Sheets upsert error:', err);
     } finally {
       topBtn.classList.remove('syncing');
       renderSyncState();
