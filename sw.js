@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'gym-tracker-v9-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'shell-v3';
+const CACHE_NAME = CACHE_PREFIX + 'shell-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -33,7 +33,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   const scopePath = new URL(self.registration.scope).pathname;
 
-  // Ignoruj non-GET, cross-origin (vrátane Google Apps Script) a iné repá na mdsupper.github.io
   if (
     event.request.method !== 'GET' ||
     url.origin !== self.location.origin ||
@@ -42,7 +41,32 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // App shell: stale-while-revalidate striktne v rámci vlastnej cache
+  const isHtml =
+    event.request.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('/index.html');
+
+  // Network-first pre HTML, aby sa nové verzie prejavili hneď pri prvom obnovení
+  if (isHtml) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          }
+          return response;
+        })
+        .catch(() =>
+          caches.open(CACHE_NAME).then((cache) =>
+            cache.match(event.request).then((c) => c || cache.match('./index.html'))
+          )
+        )
+    );
+    return;
+  }
+
+  // Ostatné súbory (ikony, manifest): stale-while-revalidate v rámci vlastnej cache
   event.respondWith(
     caches.open(CACHE_NAME).then((cache) =>
       cache.match(event.request).then((cached) => {
@@ -53,8 +77,7 @@ self.addEventListener('fetch', (event) => {
             }
             return response;
           })
-          .catch(() => cached || cache.match('./index.html'));
-
+          .catch(() => cached);
         return cached || networkFetch;
       })
     )
