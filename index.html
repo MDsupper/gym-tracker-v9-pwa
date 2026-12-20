@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Gym v9 PWA" />
-  <title>Full Body — Gym Tracker PWA v4.1</title>
+  <title>Full Body — Gym Tracker PWA v4.2</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -227,7 +227,7 @@
     /* MAIN GRID */
     .content-grid {
       flex: 1 1 auto; width: 100%; max-width: 1240px; margin: 0 auto;
-      padding: 2px 12px calc(120px + var(--safe-bottom));
+      padding: 2px 12px calc(68px + var(--safe-bottom));
       display: grid; grid-template-columns: 1fr; gap: 10px; align-items: start;
     }
     .main-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -335,11 +335,26 @@
     }
     .est-mini-btn:active { background: var(--well); }
     .est-input {
-      width: 48px; height: 24px; padding: 0 2px; text-align: center;
-      border: 1px solid var(--hairline); border-radius: 6px;
-      background: var(--well); font-size: 11.5px; font-weight: 800;
-      outline: none; -moz-appearance: textfield;
+      width: 58px; height: 26px; padding: 0 4px; text-align: center;
+      border: 1px solid var(--border); border-radius: 7px;
+      background: var(--surface); font-size: 12px; font-weight: 800;
+      color: var(--ink); outline: none;
     }
+    .est-input:focus { border-color: var(--primary); }
+    .est-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; flex-wrap: wrap;
+    }
+    .est-actions {
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .est-pill-btn {
+      height: 26px; padding: 0 9px; border-radius: 999px;
+      border: 1px solid var(--primary-border); background: var(--primary-tint);
+      color: var(--primary); font-size: 10.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .est-pill-btn:active { transform: scale(0.95); }
     .est-input::-webkit-outer-spin-button,
     .est-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
@@ -549,35 +564,40 @@
     }
 
     .dock-primary-row {
-      display: grid; grid-template-columns: 1fr auto 1fr;
-      gap: 8px; align-items: center;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 10px; align-items: center;
     }
     .dock-nav-pill {
-      height: 36px; padding: 0 10px; border-radius: 999px;
+      height: 46px; padding: 0 14px; border-radius: 14px;
       border: 1px solid var(--hairline); background: var(--surface);
-      color: var(--ink); font-size: 11.5px; font-weight: 700;
-      display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+      color: var(--ink); font-size: 13.5px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
       cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       box-shadow: var(--shadow-pill);
     }
-    .dock-nav-pill:disabled { opacity: 0.32; pointer-events: none; }
-
-    .dock-center-cta {
-      height: 36px; padding: 0 14px; border-radius: 999px;
-      border: 0; background: var(--primary); color: var(--on-primary);
-      font-size: 11.5px; font-weight: 700; letter-spacing: -0.01em;
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      cursor: pointer; white-space: nowrap; box-shadow: var(--shadow-cta);
-      transition: background 0.15s, transform 0.1s;
+    .dock-nav-pill.next {
+      background: var(--primary); border-color: var(--primary);
+      color: var(--on-primary); box-shadow: var(--shadow-cta);
     }
-    .dock-center-cta:active { transform: scale(0.96); }
+    .dock-nav-pill:active { transform: scale(0.97); }
+    .dock-nav-pill:disabled { opacity: 0.32; pointer-events: none; box-shadow: none; }
 
-    /* DEDICATED BIG REST TIMER BAR */
+    /* DEDICATED BIG REST TIMER BAR (SHOWN ON DEMAND) */
     .dock-timer-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 6px 8px 6px 12px; border-radius: 14px;
       background: var(--well); border: 1px solid var(--hairline);
       min-height: 52px;
+    }
+    .dt-close {
+      height: 38px; width: 32px; border-radius: 10px;
+      border: 1px solid var(--hairline); background: transparent;
+      color: var(--ink-muted); font-size: 13px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .mobile-dock[data-state="warning"] .dt-close,
+    .mobile-dock[data-state="done"] .dt-close {
+      color: rgba(255,255,255,0.85); border-color: rgba(255,255,255,0.35);
     }
     .dock-timer-left {
       display: flex; flex-direction: column; min-width: 0; line-height: 1.05;
@@ -755,7 +775,10 @@
       body.mode-step .app-shell { height: 100dvh; overflow: hidden; }
       body.mode-step .content-grid {
         flex: 1 1 auto; min-height: 0; overflow: hidden;
-        padding-bottom: calc(114px + var(--safe-bottom));
+        padding-bottom: calc(64px + var(--safe-bottom));
+      }
+      body.mode-step.timer-open .content-grid {
+        padding-bottom: calc(124px + var(--safe-bottom));
       }
       body.mode-step .main-col { height: 100%; min-height: 0; }
       body.mode-step .exercise-list { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
@@ -803,8 +826,9 @@
   <header class="top-header">
     <div class="top-header-inner">
       <div class="eyebrow-row">
-        <span class="eyebrow">GYM TRACKER · V4.1</span>
+        <span class="eyebrow">GYM TRACKER · V4.2</span>
         <div class="top-quick-utils">
+          <button type="button" class="top-util-btn" id="mUtilTimer" aria-label="Zobraziť časovač">⏱</button>
           <button type="button" class="top-util-btn" id="mUtilAudio" aria-label="Hlasitosť a časovač">🔊 85%</button>
           <button type="button" class="top-util-btn" id="mUtilAod" aria-label="Always On Display">◐</button>
           <button type="button" class="top-util-btn" id="mUtilSettings" aria-label="Nastavenia">⚙</button>
@@ -1041,15 +1065,10 @@
     </aside>
   </div>
 
-  <!-- APPLE-STYLE BOTTOM BAR: NAV + BIG DEDICATED REST TIMER -->
+  <!-- APPLE-STYLE BOTTOM BAR: 2 FULL-WIDTH NAV BUTTONS + ON-DEMAND TIMER -->
   <footer class="mobile-dock" id="mobileDock" data-state="idle">
-    <div class="dock-timer-progress"><div class="dock-timer-progress-fill" id="mTimerFill"></div></div>
-    <div class="dock-primary-row">
-      <button type="button" class="dock-nav-pill" id="mBtnPrev">‹ Späť</button>
-      <button type="button" class="dock-center-cta" id="mCenterCta">Zapísať do Sheets</button>
-      <button type="button" class="dock-nav-pill" id="mBtnNext">Ďalej ›</button>
-    </div>
-    <div class="dock-timer-row">
+    <div class="dock-timer-progress hidden" id="mTimerProgressTrack"><div class="dock-timer-progress-fill" id="mTimerFill"></div></div>
+    <div class="dock-timer-row hidden" id="mTimerRow">
       <div class="dock-timer-left" onclick="openModal('modalAudio')" title="Nastavenia zvuku a predvoľby časovača">
         <span class="dock-timer-lbl" id="mTimerCtx">PAUZA</span>
         <span class="dock-timer-clock tabular" id="mTimerDisplay">01:30</span>
@@ -1058,7 +1077,12 @@
         <button type="button" class="dt-btn tabular" onclick="addTimerSeconds(-15)" aria-label="Mínus 15 sekúnd">−15</button>
         <button type="button" class="dt-btn tabular" onclick="addTimerSeconds(15)" aria-label="Plus 15 sekúnd">+15</button>
         <button type="button" class="dt-btn play" id="mTimerToggle" onclick="toggleTimerPause()">Štart</button>
+        <button type="button" class="dt-close" onclick="hideTimerBar()" aria-label="Skryť časovač">✕</button>
       </div>
+    </div>
+    <div class="dock-primary-row">
+      <button type="button" class="dock-nav-pill" id="mBtnPrev">‹ Späť</button>
+      <button type="button" class="dock-nav-pill next" id="mBtnNext">Ďalej ›</button>
     </div>
   </footer>
 </div>
@@ -1447,6 +1471,12 @@
     return String(Math.round(Number(num) * 100) / 100).replace('.', ',');
   }
 
+  function formatEstSk(val) {
+    const n = parseFloatLoose(val);
+    if (isNaN(n)) return '';
+    return n.toFixed(1).replace('.', ',');
+  }
+
   function formatIntSk(num) {
     return Math.round(Number(num) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   }
@@ -1597,7 +1627,36 @@
      ========================== */
   let audioCtx = null;
   let wakeLock = null;
-  let timer = { totalSec: 90, remainingSec: 90, endTime: null, warned10: false, hasStarted: false, running: false, done: false, contextLabel: 'Pripravený', intervalId: null };
+  let timer = { totalSec: 90, remainingSec: 90, endTime: null, warned10: false, hasStarted: false, running: false, done: false, visible: false, contextLabel: 'Pripravený', intervalId: null };
+
+  function showTimerBar() {
+    timer.visible = true;
+    renderTimerUI();
+  }
+
+  function hideTimerBar() {
+    timer.visible = false;
+    renderTimerUI();
+  }
+
+  function toggleTimerBar() {
+    if (timer.visible && !timer.running) {
+      timer.visible = false;
+    } else {
+      timer.visible = true;
+      if (!timer.running && !timer.hasStarted) {
+        const plan = WORKOUT_PLAN[state.activeDay];
+        const ex = (state.currentStep >= 1 && state.currentStep <= plan.exercises.length)
+          ? plan.exercises[state.currentStep - 1]
+          : null;
+        const defSec = (ex && ex.restSec > 0) ? ex.restSec : 90;
+        timer.totalSec = defSec;
+        timer.remainingSec = defSec;
+        timer.contextLabel = ex ? shortExerciseName(ex.name) : 'PAUZA';
+      }
+    }
+    renderTimerUI();
+  }
 
   function unlockAudio() {
     try {
@@ -1775,9 +1834,18 @@
     if (dBtn) dBtn.textContent = label;
     if (mmBtn) mmBtn.textContent = label;
 
-    // Dedicated big mobile rest timer bar
+    // Dedicated big mobile rest timer bar (visible only on demand)
+    const showBar = !!(timer.visible || timer.running || timer.done);
+    document.body.classList.toggle('timer-open', showBar);
+    const mRow = document.getElementById('mTimerRow');
+    if (mRow) mRow.classList.toggle('hidden', !showBar);
+    const mTrack = document.getElementById('mTimerProgressTrack');
+    if (mTrack) mTrack.classList.toggle('hidden', !showBar);
+    const mUtilT = document.getElementById('mUtilTimer');
+    if (mUtilT) mUtilT.classList.toggle('active', showBar);
+
     const mDock = document.getElementById('mobileDock');
-    if (mDock) mDock.dataset.state = stName;
+    if (mDock) mDock.dataset.state = showBar ? stName : 'idle';
     const mClock = document.getElementById('mTimerDisplay');
     if (mClock) mClock.textContent = clock;
     const mFill = document.getElementById('mTimerFill');
@@ -1793,13 +1861,6 @@
     const mToggle = document.getElementById('mTimerToggle');
     if (mToggle) {
       mToggle.textContent = timer.running ? 'Pauza' : (timer.done ? 'OK' : 'Štart');
-    }
-
-    // Center button stays strictly for saving to Google Sheets
-    const cta = document.getElementById('mCenterCta');
-    if (cta) {
-      const isDirty = !!state.dirtyKeys[curDirtyKey()];
-      cta.textContent = isDirty ? 'Zapísať do Sheets' : 'Zapísať do Sheets ✓';
     }
   }
 
@@ -1829,6 +1890,7 @@
     timer.totalSec = dur; timer.remainingSec = dur;
     timer.endTime = Date.now() + dur * 1000;
     timer.warned10 = dur <= 10; timer.hasStarted = true; timer.running = true; timer.done = false;
+    timer.visible = true;
     timer.contextLabel = label || 'Pauza';
     syncWakeLock(); renderTimerUI();
     timer.intervalId = setInterval(tickTimer, 250);
@@ -2214,30 +2276,25 @@
           <div class="machine-editor ${isMOpen ? '' : 'hidden'}" id="medit-${ex.id}">${mFieldsHtml}</div>
         </div>
 
-        ${!ex.isBodyweight && wuSpec.length ? `
-        <div style="display:flex;flex-direction:column;gap:5px;">
-          <div class="section-hdr">
-            <span class="section-lbl">Rozcvička (Ramping)</span>
+        ${!ex.isBodyweight ? `
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div class="est-bar">
             <div class="est-inline">
               <span>Odhad:</span>
               <button type="button" class="est-mini-btn" data-est-delta="-2.5" aria-label="Odhad mínus 2.5">−</button>
-              <input type="number" step="0.5" min="0" inputmode="decimal" class="est-input tabular" id="est-${ex.id}" value="${escapeHtml(log.estWeight)}" />
+              <input type="text" inputmode="decimal" class="est-input tabular" id="est-${ex.id}" value="${escapeHtml(formatEstSk(log.estWeight))}" aria-label="Odhad váhy v kg" />
               <button type="button" class="est-mini-btn" data-est-delta="2.5" aria-label="Odhad plus 2.5">+</button>
               <span>kg</span>
             </div>
+            <div class="est-actions">
+              <button type="button" class="est-pill-btn" data-prefill="1">Odhad → S1–S${ex.targetSets}</button>
+              <button type="button" class="est-pill-btn" data-fill-reps="1">Cieľ op.</button>
+            </div>
           </div>
-          <div class="wu-grid ${wuSpec.length === 1 ? 'cols-1' : (wuSpec.length === 2 ? 'cols-2' : '')}" id="wgrid-${ex.id}">${wuButtonsHtml}</div>
-        </div>` : (!ex.isBodyweight ? `
-        <div class="section-hdr">
-          <span class="section-lbl">Pracovné série</span>
-          <div class="est-inline">
-            <span>Odhad:</span>
-            <button type="button" class="est-mini-btn" data-est-delta="-2.5">−</button>
-            <input type="number" step="0.5" min="0" inputmode="decimal" class="est-input tabular" id="est-${ex.id}" value="${escapeHtml(log.estWeight)}" />
-            <button type="button" class="est-mini-btn" data-est-delta="2.5">+</button>
-            <span>kg</span>
-          </div>
-        </div>` : '')}
+          ${wuSpec.length ? `
+          <div class="section-lbl" style="margin-top:1px;">Rozcvička (Ramping)</div>
+          <div class="wu-grid ${wuSpec.length === 1 ? 'cols-1' : (wuSpec.length === 2 ? 'cols-2' : '')}" id="wgrid-${ex.id}">${wuButtonsHtml}</div>` : ''}
+        </div>` : ''}
 
         <div class="sets-section">
           ${wuSpec.length || ex.isBodyweight ? `<div class="section-lbl">Pracovné série</div>` : ''}
@@ -2247,10 +2304,8 @@
 
         <div class="quick-links">
           <div class="quick-links-left">
-            ${!ex.isBodyweight ? `<button type="button" class="q-link" data-prefill="1">Predvyplniť odhad</button><span class="q-sep">·</span>` : ''}
-            <button type="button" class="q-link" data-fill-reps="1">Cieľové op.</button>
-            <span class="q-sep">·</span>
-            <button type="button" class="q-link tabular" data-cycle-step="1">±${stepW} kg</button>
+            ${ex.isBodyweight ? `<button type="button" class="q-link" data-fill-reps="1">Cieľové op.</button><span class="q-sep">·</span>` : ''}
+            <button type="button" class="q-link tabular" data-cycle-step="1">Krok váhy: ±${stepW} kg</button>
           </div>
           <select class="rpe-select ${rpeClass}" id="rpe-${ex.id}" aria-label="RPE pre ${escapeHtml(ex.name)}">
             <option value="" ${rpeVal === '' ? 'selected' : ''}>RPE: —</option>
@@ -2300,14 +2355,28 @@
       });
 
       const estInp = document.getElementById(`est-${ex.id}`);
-      estInp?.addEventListener('input', () => { log.estWeight = estInp.value; markDirty(); refreshWarmupButtons(ex); });
+      estInp?.addEventListener('input', () => {
+        const parsed = parseFloatLoose(estInp.value);
+        log.estWeight = isNaN(parsed) ? estInp.value : Math.max(0, Math.round(parsed * 10) / 10);
+        markDirty();
+        refreshWarmupButtons(ex);
+      });
+      estInp?.addEventListener('blur', () => {
+        const parsed = parseFloatLoose(log.estWeight);
+        if (!isNaN(parsed)) {
+          log.estWeight = Math.max(0, Math.round(parsed * 10) / 10);
+          estInp.value = formatEstSk(log.estWeight);
+        }
+      });
       card.querySelectorAll('[data-est-delta]').forEach((b) => {
         b.addEventListener('click', () => {
-          const cur = parseFloatLoose(log.estWeight) || 0;
-          const next = Math.max(0, Math.round((cur + Number(b.dataset.estDelta)) * 10) / 10);
+          const cur = parseFloatLoose(estInp ? estInp.value : log.estWeight);
+          const base = isNaN(cur) ? 0 : cur;
+          const next = Math.max(0, Math.round((base + Number(b.dataset.estDelta)) * 10) / 10);
           log.estWeight = next;
-          if (estInp) estInp.value = next;
-          markDirty(); refreshWarmupButtons(ex);
+          if (estInp) estInp.value = formatEstSk(next);
+          markDirty();
+          refreshWarmupButtons(ex);
         });
       });
 
@@ -2616,9 +2685,7 @@
     if (!state.apiUrl) { openModal('modalSettings'); showToast('Najprv zadaj Apps Script /exec URL'); return; }
     const plan = WORKOUT_PLAN[state.activeDay];
     const topBtn = document.getElementById('btnSyncTop');
-    const cta = document.getElementById('mCenterCta');
     topBtn.classList.add('syncing');
-    if (cta) cta.textContent = 'Zapisujem...';
     try {
       const payload = {
         token: state.apiToken || '',
@@ -2726,7 +2793,7 @@
   document.getElementById('mUtilSettings').addEventListener('click', () => openModal('modalSettings'));
   document.getElementById('btnSyncTop').addEventListener('click', pushCurrentSession);
 
-  document.getElementById('mCenterCta').addEventListener('click', pushCurrentSession);
+  document.getElementById('mUtilTimer')?.addEventListener('click', toggleTimerBar);
 
   document.getElementById('dateInput').addEventListener('change', (e) => {
     if (!e.target.value) return;
@@ -2812,7 +2879,7 @@
 
   Object.assign(window, {
     switchDayOrSession, goToStep, setIntensityMode, setRoundingMode,
-    startRestTimer, toggleTimerPause, addTimerSeconds, resetTimer,
+    startRestTimer, toggleTimerPause, addTimerSeconds, resetTimer, showTimerBar, hideTimerBar, toggleTimerBar,
     toggleSound, toggleVibrate, playTestTone, setAodMode,
     copySheetsTsv, exportDayCsv, exportBackupJson, triggerImportJson,
     importBackupJson, resetCurrentDay, openModal, closeModal, pushCurrentSession

@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'gym-tracker-v9-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'shell-v4.1';
+const CACHE_NAME = CACHE_PREFIX + 'shell-v4.2';
 const APP_SHELL = [
   './',
   './index.html',
