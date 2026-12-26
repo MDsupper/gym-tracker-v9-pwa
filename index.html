@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Gym v9 PWA" />
-  <title>Full Body — Gym Tracker PWA v4.5</title>
+  <title>Full Body — Gym Tracker PWA v4.6</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -241,6 +241,7 @@
       padding: 13px 14px 12px;
       display: flex; flex-direction: column; gap: 9px;
     }
+    .card > * { flex-shrink: 0; }
 
     .ex-top {
       display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
@@ -281,6 +282,7 @@
       border: 1px solid var(--hairline);
       background: var(--subtle);
       overflow: hidden;
+      flex: 0 0 auto;
     }
     .machine-summary {
       width: 100%; border: 0; background: transparent;
@@ -381,7 +383,7 @@
     .wu-btn.done .wu-sub { color: var(--primary); }
 
     /* WORKING SETS (SLEEK APPLE PILL ROWS) */
-    .sets-section { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; justify-content: center; }
+    .sets-section { display: flex; flex-direction: column; gap: 6px; flex: 1 0 auto; justify-content: center; }
     .sets-list { display: flex; flex-direction: column; gap: 6px; }
     .set-row {
       display: grid;
@@ -789,7 +791,11 @@
         padding-bottom: calc(64px + var(--safe-bottom));
       }
       body.mode-step.timer-open .content-grid {
-        padding-bottom: calc(124px + var(--safe-bottom));
+        padding-bottom: calc(128px + var(--safe-bottom));
+      }
+      body.mode-step.timer-open .card {
+        padding: 11px 13px;
+        gap: 7px;
       }
       body.mode-step .main-col { height: 100%; min-height: 0; }
       body.mode-step .exercise-list { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
@@ -837,7 +843,7 @@
   <header class="top-header">
     <div class="top-header-inner">
       <div class="eyebrow-row">
-        <span class="eyebrow">GYM TRACKER · V4.5</span>
+        <span class="eyebrow">GYM TRACKER · V4.6</span>
         <div class="top-quick-utils">
           <button type="button" class="top-util-btn pill-wide" id="mUtilTimer" aria-label="Zobraziť časovač">⏱ Čas</button>
           <button type="button" class="top-util-btn pill-wide" id="mUtilAudio" aria-label="Hlasitosť a zvuk">🔊 85%</button>
